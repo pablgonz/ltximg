@@ -80,8 +80,8 @@ and saved in the `./images` directory using `pdflatex` and `preview` package to 
                       and latex>dvips>ps2pdf for compiler output    [off]
 --dvilua              Using dvilualatex>dvips>ps2pdf for compiler
                       input and lualatex for compiler output        [off]
---dvipdf              Using latex>dvipdfmx for compiler input and
-                      latex>dvipdfmx for compiler output            [off]
+--dvipdf              Using latex>dvips>ps2pdf for compiler input
+                      and latex>dvipdfmx for compiler output        [off]
 --xetex               Using xelatex for compiler input and output   [off]
 --luatex              Using lualatex for compiler input and output  [off]
 --arara               Use arara for compiler input and output       [off]

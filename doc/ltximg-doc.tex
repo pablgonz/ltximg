@@ -1670,8 +1670,10 @@ updated versions of \prgname{ghostscript} the line executed by \scriptname{ps2pd
 \end{examplecmd}
 
 \DescribeCmd{dvipdf}{boolean}{off}
-Using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvipdfmx}
-for compiler \meta[cf=optcolor]{input file} and \meta[cf=optcolor]{output file}.
+Using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
+compiler in \meta[cf=optcolor]{input file} and \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvipdfmx}
+for \meta[cf=optcolor]{output file}. This is the same process used by \cmdopt{latexmk}
+with \texttt{-pdfdvi} for the \meta[cf=optcolor]{output file}.
 
 \DescribeCmd{latexmk}{boolean}{off}
 Using \scriptname{latexmk}\footnote{\url{https://www.ctan.org/pkg/latexmk}} for process \meta[cf=optcolor]{output file}.

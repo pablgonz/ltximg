@@ -14,10 +14,9 @@ use v5.26;
 ########################################################################
 
 use Getopt::Long qw(:config bundling_values require_order no_ignore_case);
-use File::Spec::Functions qw(catfile devnull);
+use File::Spec::Functions qw(catfile);
 use File::Basename;
 use Archive::Tar;
-use Data::Dumper;
 use FileHandle;
 use IO::Compress::Zip qw(:all);
 use File::Path qw(remove_tree);
@@ -82,7 +81,7 @@ my %opts_cmd;
 $opts_cmd{string}{prefix} = 'fig';
 $opts_cmd{string}{dpi}    = '150';
 $opts_cmd{string}{runs}   = '1';
-$opts_cmd{string}{margin} = '0';
+$opts_cmd{string}{margins} = '0';
 $opts_cmd{string}{imgdir} = 'images';
 $opts_cmd{string}{myverb} = 'myverb';
 $opts_cmd{clean}          = 'doc';
@@ -197,24 +196,32 @@ sub Logrun {
     return;
 }
 
-### Capture and execute system commands
+### Capture and execute system commands (list form, no shell involved)
 sub RUNOSCMD {
-    my $cmdname  = shift;
-    my $argcmd   = shift;
-    my $showmsg  = shift;
-    my $captured = "$cmdname $argcmd";
-    Logrun($captured);
+    my ($cmd_ref, $arg_ref, $showmsg) = @_;
+    my @cmd     = grep { defined and $_ ne q{} } @{$cmd_ref};
+    my @args    = grep { defined and $_ ne q{} } @{$arg_ref};
+    my $cmdname = join q{ }, @cmd;
+    my $showcmd = join q{ }, map { /[\s"'\\\$`;&|<>()*?]/ ? qq{"$_"} : $_ } @cmd, @args;
+    Logrun($showcmd);
     if ($showmsg eq 'show') {
         if ($verbose) {
-            Infocolor('Running', $captured);
+            Infocolor('Running', $showcmd);
         }
         else{ Infocolor('Running', $cmdname); }
     }
     if ($showmsg eq 'only' and $verbose) {
-        Infocolor('Running', $captured);
+        Infocolor('Running', $showcmd);
     }
-    # Run system system command
-    $captured = qx{$captured};
+    # Run system command
+    no autodie qw(open close);
+    my $captured = q{};
+    if (open my $PIPE, '-|', @cmd, @args) {
+        local $/;
+        $captured = <$PIPE> // q{};
+        close $PIPE;
+    }
+    else { $? = -1; }
     if ($log) { $LogWrite->print($captured); }
     if ($? == -1) {
         my $errorlog    = "* Error!!: ".$cmdname." failed to execute (%s)!\n";
@@ -308,8 +315,8 @@ Options
                       and latex>dvips>ps2pdf for compiler output    [off]
 --dvilua              Using dvilualatex>dvips>ps2pdf for compiler
                       input and lualatex for compiler output        [off]
---dvipdf              Using latex>dvipdfmx for compiler input and
-                      latex>dvipdfmx for compiler output            [off]
+--dvipdf              Using latex>dvips>ps2pdf for compiler input
+                      and latex>dvipdfmx for compiler output        [off]
 --xetex               Using xelatex for compiler input and output   [off]
 --luatex              Using lualatex for compiler input and output  [off]
 --arara               Use arara for compiler input and output       [off]
@@ -341,7 +348,7 @@ For full documentation use:
 Issues and reports
 Repository : https://github.com/pablgonz/ltximg
 Bug tracker: https://github.com/pablgonz/ltximg/issues
-Copyright(C) 2013-2021 by Pablo González, pablgonz<at>yahoo.com
+Copyright(C) 2013-2026 by Pablo González, pablgonz<at>yahoo.com
 END_OF_USAGE
 print $usage;
 exit 0;
@@ -380,7 +387,7 @@ my $result=GetOptions (
     'n|noprew'       => \$opts_cmd{boolean}{noprew}, # no preview (boolean)
 # string
     'd|dpi=i'        => \$opts_cmd{string}{dpi},     # positive integer < 2500
-    'r|runs=i'       => \$opts_cmd{string}{runs},    # positive integer 1,2,3
+    'r|runs=i'       => \$opts_cmd{string}{runs},    # positive integer 1,2
     'm|margins=i'    => \$opts_cmd{string}{margins}, # integer
     'extrenv=s{1,9}' => \@extr_env_tmp, # extract environments
     'skipenv=s{1,9}' => \@skip_env_tmp, # skip environments
@@ -397,7 +404,7 @@ my $result=GetOptions (
     'v|version'      => \$opts_cmd{internal}{version}, # version
     'l|log'          => \$log,     # write log file
     'V|verbose'      => \$verbose, # verbose mode
-    ) or do { $log = 0 ; die usage(0); };
+    ) or do { $log = 0 ; errorUsage('Invalid option in command line'); };
 
 ### Open log file
 if ($log) {
@@ -656,13 +663,9 @@ sub Searchbyregquery {
 ### Call GS
 find_ghostscript();
 
-### Windows need support space in path
-if ($Win and $gscmd =~ /\s/) { $gscmd = "\"$gscmd\"";}
-
 ### Help
 if (defined $opts_cmd{internal}{help}) {
-    usage(1);
-    exit 0;
+    usage();
 }
 
 ### Version
@@ -678,11 +681,14 @@ if (defined $opts_cmd{internal}{version}) {
 ### Check <input file> extension
 my @SuffixList = ('.tex', '.ltx');
 my ($name, $path, $ext) = fileparse($ARGV[0], @SuffixList);
-if ($ext eq '.tex' or $ext eq '.ltx') {
-    $ext = $ext;
-}
-else {
+if ($ext ne '.tex' and $ext ne '.ltx') {
     errorUsage('Invalid or empty extension for input file');
+}
+if ($path !~ m{^\.[\\/]$}) {
+    errorUsage("The input file must be in the current directory (run $scriptname in $path)");
+}
+if (!-f "$name$ext") {
+    errorUsage("The input file $name$ext does not exist");
 }
 
 ### Read <input file> in memory, need [:crlf] for old Windows files
@@ -813,6 +819,9 @@ while ($ltxfile =~ / $tmp_verbw | $tmpcomment /pgmx) {
 
 ### Now, split input file in $atbegindoc and contain % ltximg : <argument>
 my ($atbegindoc, $document) = $ltxfile =~ m/\A (\s* .*? \s*) (\\documentclass.*)\z/msx;
+if (!defined $document) {
+    errorUsage("The \\documentclass was not found in $name$ext");
+}
 
 ### Capture options in preamble of <input file>
 # % ltximg : extrenv : {extrenv1, extrenv2, ... , extrenvn}
@@ -924,7 +933,11 @@ if(%opts_file) {
             }
         }
         # Add boolean options
-        for my $opt (qw(shell nopdf norun nocrop srcenv subenv zip tar gray force noprew)) {
+        if (exists $opts_file{options}{shell}) {
+            Log("Ignoring [shell] option in $name$ext, use --shell in command line");
+            Infocolor('Warning', "The [shell] option is ignored in $name$ext, use --shell in command line");
+        }
+        for my $opt (qw(nopdf norun nocrop srcenv subenv zip tar gray force noprew)) {
             if (exists $opts_file{options}{$opt}) {
                 Log("Found [$opt] option in $name$ext");
                 $opts_cmd{boolean}{$opt} = 1;
@@ -948,15 +961,21 @@ if(%opts_file) {
 }
 
 ### Validate --dpi
-if ($opts_cmd{string}{dpi} <= 0 or $opts_cmd{string}{dpi} >= 2500) {
+if ($opts_cmd{string}{dpi} !~ /^\d+$/ or $opts_cmd{string}{dpi} <= 0 or $opts_cmd{string}{dpi} >= 2500) {
     Log('Error!!: Invalid argument for --dpi, argument out of range');
     errorUsage('Invalid argument for --dpi option');
 }
 
 ### Validate --runs
-if ($opts_cmd{string}{runs} <= 0 or $opts_cmd{string}{runs} >= 3) {
+if ($opts_cmd{string}{runs} !~ /^\d+$/ or $opts_cmd{string}{runs} <= 0 or $opts_cmd{string}{runs} >= 3) {
     Log('Error!!: Invalid argument for --runs, argument out of range');
     errorUsage('Invalid argument for --runs option');
+}
+
+### Validate --margins
+if ($opts_cmd{string}{margins} !~ /^-?\d+$/) {
+    Log('Error!!: Invalid argument for --margins, argument must be an integer');
+    errorUsage('Invalid argument for --margins option');
 }
 
 ### Check --arara and others compilers
@@ -1013,11 +1032,19 @@ if ($opts_cmd{compiler}{dvips} and !$opts_cmd{image}{eps} and !$opts_cmd{boolean
 
 ### Validate myverb = macro option
 if (defined $opts_cmd{string}{myverb}) {
-    if ($opts_cmd{string}{myverb} =~ /^(?:\\|\-).+?/) {
-        Log('Error!!: Invalid argument for --myverb option, argument begin with - or \ ');
+    if ($opts_cmd{string}{myverb} !~ /^[a-zA-Z]+$/) {
+        Log('Error!!: Invalid argument for --myverb option, use only letters');
         errorUsage('Invalid argument for --myverb');
     }
     else { Log("Set myverb = $opts_cmd{string}{myverb}"); }
+}
+
+### Validate imgdir and prefix (only safe characters for file names)
+for my $opt (qw(imgdir prefix)) {
+    if ($opts_cmd{string}{$opt} !~ /^\w[\w.+-]*$/) {
+        Log("Error!!: Invalid argument for --$opt option, use only letters, digits, '.', '+', '-' or '_'");
+        errorUsage("Invalid argument for --$opt");
+    }
 }
 
 ### Validate imgdir = string option
@@ -1027,6 +1054,26 @@ if (defined $opts_cmd{string}{imgdir}) {
         errorUsage('Invalid argument for --imgdir');
     }
     else { Log("Set imgdir = $opts_cmd{string}{imgdir}"); }
+}
+
+### Quoted strings for use in regex
+my $qname   = quotemeta $name;
+my $qprefix = quotemeta $opts_cmd{string}{prefix};
+my $qimgdir = quotemeta $opts_cmd{string}{imgdir};
+
+### If the script fails, remove temporary files created in working directory
+END {
+    no autodie;
+    if ($? != 0 and defined $qname and defined $qprefix and -d $workdir) {
+        my $exitcode = $?;
+        if (opendir my $TDIR, $workdir) {
+            for my $file (grep { -f "$workdir/$_" and /^$qname-$qprefix(?:-exa)?-$tmp\./ } readdir $TDIR) {
+                unlink "$workdir/$file";
+            }
+            closedir $TDIR;
+        }
+        $? = $exitcode;
+    }
 }
 
 ### Validate clean
@@ -1052,8 +1099,8 @@ if (defined $opts_cmd{string}{output}) {
     Log('Validating name and extension for output file');
     # Capture and split
     my ($outname, $outpath, $tmpext) = fileparse($opts_cmd{string}{output}, @SuffixList);
-    if ($outname =~ /(^\-|^\.).*?/) {
-        Log('The name of output file begin with dash -');
+    if ($outname !~ /^\w[\w.+-]*$/ or $outpath !~ m{^\.[\\/]$}) {
+        Log('The name of output file is not valid');
         errorUsage("$opts_cmd{string}{output} it is not a valid name for output file");
     }
     if ($tmpext eq q{}) { # Check and set extension
@@ -1436,11 +1483,11 @@ if (@skip_env_tmp) {
     my %envcheck = map { $_ => 1 } @skip_env_tmp;
     if (exists $envcheck{PSTexample}) {
         Log('The [PSTexample] environment is not allowed for skipping');
-        @skip_env_tmp = grep !/PSTexample/, @skip_env_tmp;
+        @skip_env_tmp = grep { $_ ne 'PSTexample' } @skip_env_tmp;
     }
     if (exists $envcheck{preview}) {
         Log('The [preview] environment is not allowed for skipping');
-        @skip_env_tmp = grep !/preview/, @skip_env_tmp;
+        @skip_env_tmp = grep { $_ ne 'preview' } @skip_env_tmp;
     }
     # Valid environments for skip
     for my $skip (qw(pspicture tikzpicture pgfpicture psgraph postscript)) {
@@ -1478,12 +1525,12 @@ my $skip_env = qr {
 my %envcheck = map { $_ => 1 } @extr_env_tmp;
 
 if (exists $envcheck{document}) {
-    Log('The [document] environment is allowed for extraction');
-    @extr_env_tmp = grep !/document/, @extr_env_tmp;
+    Log('The [document] environment is not allowed for extraction');
+    @extr_env_tmp = grep { $_ ne 'document' } @extr_env_tmp;
 }
 if (exists $envcheck{nopreview}) {
-    Log('The [nopreview] environment is allowed for extraction');
-    @extr_env_tmp = grep !/nopreview/, @extr_env_tmp;
+    Log('The [nopreview] environment is not allowed for extraction');
+    @extr_env_tmp = grep { $_ ne 'nopreview' } @extr_env_tmp;
 }
 
 ### An array with all environments to extract, including nopreview
@@ -1498,7 +1545,7 @@ push @extract_env,@extr_env_tmp;
 my %extract_env = crearhash(@extract_env);
 
 Log('The environments that will be searched for extraction:');
-my @real_extract_env = grep !/nopreview/, @extract_env;
+my @real_extract_env = grep { $_ ne 'nopreview' } @extract_env;
 Logarray(\@real_extract_env);
 
 ### Create a regex to extract environments
@@ -1525,7 +1572,7 @@ if (@delt_env_tmp) {
     my %envcheck = map { $_ => 1 } @delt_env_tmp;
     if (exists $envcheck{document}) {
         Log('The [document] environment is not allowed for delete');
-        @delt_env_tmp = grep !/document/, @delt_env_tmp;
+        @delt_env_tmp = grep { $_ ne 'document' } @delt_env_tmp;
     }
 }
 
@@ -1597,6 +1644,9 @@ while ($document =~ /$verb_wrt | $verb_std /pgmx) {
 
 ### Now split document
 my ($preamble,$bodydoc,$enddoc) = $document =~ m/\A (.+?) (\\begin\{document\} .+?)(\\end\{document\}.*)\z/msx;
+if (!defined $bodydoc) {
+    errorUsage("The \\begin{document} ... \\end{document} was not found in $name$ext");
+}
 
 ### Internal <dtxtag> for mark verbatim and verbatim write environments
 my $dtxverb = "verbatim$tmp";
@@ -1703,7 +1753,7 @@ if (exists $plainsyntax{pspicture}) {
                   \\begin\{nopreview\}.+?\\end\{nopreview\}(*SKIP)(*F)|
                   \\begin\{preview\}.+?\\end\{preview\}(*SKIP)(*F)|
                   \\begin\{PSTexample\}.+?\\end\{PSTexample\}(*SKIP)(*F)|
-    \\pspicture(\*)?(.+?)\\endpspicture/\\begin\{pspicture$1\}$2\\end\{pspicture$1\}/gmsx;
+    \\pspicture(\*?)(.+?)\\endpspicture/\\begin\{pspicture$1\}$2\\end\{pspicture$1\}/gmsx;
 }
 
 if (exists $plainsyntax{psgraph}) {
@@ -1712,7 +1762,7 @@ if (exists $plainsyntax{psgraph}) {
                   \\begin\{nopreview\}.+?\\end\{nopreview\}(*SKIP)(*F)|
                   \\begin\{preview\}.+?\\end\{preview\}(*SKIP)(*F)|
                   \\begin\{PSTexample\}.+?\\end\{PSTexample\}(*SKIP)(*F)|
-    \\psgraph(\*)?(.+?)\\endpsgraph/\\begin\{psgraph$1\}$2\\end\{psgraph$1\}/gmsx;
+    \\psgraph(\*?)(.+?)\\endpsgraph/\\begin\{psgraph$1\}$2\\end\{psgraph$1\}/gmsx;
 }
 
 if (exists $plainsyntax{tikzpicture}) {
@@ -1832,8 +1882,8 @@ my $wrapping = "$scriptname$tmp";
 Log("Set up the environment [$wrapping] to encapsulate the extraction");
 
 ### Set vars for match/regex
-my $BP = "\\\\begin\{$wrapping\}";
-my $EP = "\\\\end\{$wrapping\}";
+my $BP = quotemeta "\\begin{$wrapping}";
+my $EP = quotemeta "\\end{$wrapping}";
 my $BE = '\\\\begin\{PSTexample\}';
 my $EE = '\\\\end\{PSTexample\}';
 
@@ -1928,8 +1978,8 @@ if (-e $opts_cmd{string}{imgdir}) {
 else {
     Infoline("Creating the directory $imgdirpath to save the generated files");
     Infocolor('Running', "mkdir $imgdirpath");
-    Logline("[perl] mkdir($opts_cmd{string}{imgdir},0744)");
-    mkdir $opts_cmd{string}{imgdir},0744 or errorUsage("Can't create the directory $opts_cmd{string}{imgdir}");
+    Logline("[perl] mkdir($opts_cmd{string}{imgdir},0755)");
+    mkdir $opts_cmd{string}{imgdir},0755 or errorUsage("Can't create the directory $opts_cmd{string}{imgdir}");
 }
 
 ### Set compiler
@@ -1943,6 +1993,14 @@ my $compiler = $opts_cmd{compiler}{xetex}  ? 'xelatex'
              :                               'pdflatex'
              ;
 
+### The preview package fails with \DocumentMetadata (extra pages, tightpage with dvips)
+if (!$opts_cmd{boolean}{noprew}
+    and $atbegindoc =~ m/\%<\*$dtxverb> .+?\%<\/$dtxverb>(*SKIP)(*F)|^[^%\n]*\\DocumentMetadata\b/msx) {
+    Log('Found \DocumentMetadata, preview package is not compatible, set --noprew');
+    Infocolor('Warning', "Found \\DocumentMetadata in $name$ext, using --noprew");
+    $opts_cmd{boolean}{noprew} = 1;
+}
+
 if (!$opts_cmd{boolean}{norun}) {
     if ($compiler eq 'arara') {
         Log("The file will be processed using $compiler, no ducks will be harmed in this process");
@@ -1951,10 +2009,10 @@ if (!$opts_cmd{boolean}{norun}) {
 }
 
 ### Set option for pdfcrop (last version of pdfcrop https://github.com/ho-tex/pdfcrop)
-my $opt_crop = $opts_cmd{compiler}{xetex}  ? "--xetex  --margins $opts_cmd{string}{margin}"
-             : $opts_cmd{compiler}{luatex} ? "--luatex --margins $opts_cmd{string}{margin}"
-             : $opts_cmd{compiler}{latex}  ? "--margins $opts_cmd{string}{margin}"
-             :                               "--pdftex --margins $opts_cmd{string}{margin}"
+my $opt_crop = $opts_cmd{compiler}{xetex}  ? "--xetex  --margins $opts_cmd{string}{margins}"
+             : $opts_cmd{compiler}{luatex} ? "--luatex --margins $opts_cmd{string}{margins}"
+             : $opts_cmd{compiler}{latex}  ? "--margins $opts_cmd{string}{margins}"
+             :                               "--pdftex --margins $opts_cmd{string}{margins}"
              ;
 
 ### Set options for preview packpage
@@ -1985,31 +2043,31 @@ if ($compiler eq 'arara') {
     if (exists $engine{latex}) {
         Log('The [latex] engine was found in arara rule');
         # Set options for [preview] and [pdfcrop]
-        $opt_crop = "--margins $opts_cmd{string}{margin}";
+        $opt_crop = "--margins $opts_cmd{string}{margins}";
         $opt_prew = q{};
     }
     elsif (exists $engine{lualatex} or exists $engine{luahbtex}) {
         Log('The [lualatex] engine was found in arara rule');
         # Set options for [preview] and [pdfcrop]
-        $opt_crop = "--luatex --margins $opts_cmd{string}{margin}";
+        $opt_crop = "--luatex --margins $opts_cmd{string}{margins}";
         $opt_prew = 'pdftex,';
     }
     elsif (exists $engine{xelatex}) {
         Log('The [xelatex] engine was found in arara rule');
         # Set options for [preview] and [pdfcrop]
-        $opt_crop = "--xetex --margins $opts_cmd{string}{margin}";
+        $opt_crop = "--xetex --margins $opts_cmd{string}{margins}";
         $opt_prew = 'xetex,';
     }
     elsif (exists($engine{pdflatex})) {
         Log('The [pdflatex] engine was found in arara rule');
         # Set options for [preview] and [pdfcrop]
-        $opt_crop = "--pdftex --margins $opts_cmd{string}{margin}";
+        $opt_crop = "--pdftex --margins $opts_cmd{string}{margins}";
         $opt_prew = 'pdftex,';
     }
     else {
         Log('No supported [engine] could be detected, default values will be used');
         # Set options for [preview] and [pdfcrop]
-        $opt_crop = "--pdftex --margins $opts_cmd{string}{margin}";
+        $opt_crop = "--pdftex --margins $opts_cmd{string}{margins}";
         $opt_prew = 'pdftex,';
     }
 }
@@ -2020,7 +2078,7 @@ my $msg_compiler = $opts_cmd{compiler}{xetex}  ? 'xelatex'
                  : $opts_cmd{compiler}{latex}  ? 'latex>dvips>ps2pdf'
                  : $opts_cmd{compiler}{dvips}  ? 'latex>dvips>ps2pdf'
                  : $opts_cmd{compiler}{dvilua} ? 'dvilualatex>dvips>ps2pdf'
-                 : $opts_cmd{compiler}{dvipdf} ? 'latex>dvipdfmx'
+                 : $opts_cmd{compiler}{dvipdf} ? 'latex>dvips>ps2pdf'
                  : $opts_cmd{compiler}{arara}  ? 'arara'
                  :                               'pdflatex'
                  ;
@@ -2052,12 +2110,12 @@ my $quiet = $verbose ? q{}
 
 ### Set options for ghostscript in command line
 my %opt_gs_dev = (
-    pdf  => '-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite',
-    gray => '-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sColorConversionStrategy=Gray -sProcessColorModel=DeviceGray',
-    png  => "-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r$opts_cmd{string}{dpi}",
-    bmp  => "-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp32b -r$opts_cmd{string}{dpi}",
-    jpg  => "-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r$opts_cmd{string}{dpi} -dJPEGQ=100 -dGraphicsAlphaBits=4 -dTextAlphaBits=4",
-    tif  => "-dNOSAFER -dBATCH -dNOPAUSE -sDEVICE=tiff32nc -r$opts_cmd{string}{dpi}",
+    pdf  => '-dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite',
+    gray => '-dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sColorConversionStrategy=Gray -sProcessColorModel=DeviceGray',
+    png  => "-dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r$opts_cmd{string}{dpi}",
+    bmp  => "-dSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp32b -r$opts_cmd{string}{dpi}",
+    jpg  => "-dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r$opts_cmd{string}{dpi} -dJPEGQ=100 -dGraphicsAlphaBits=4 -dTextAlphaBits=4",
+    tif  => "-dSAFER -dBATCH -dNOPAUSE -sDEVICE=tiff32nc -r$opts_cmd{string}{dpi}",
     );
 
 ### Set executable from poppler-utils
@@ -2152,7 +2210,7 @@ if ($outsrc) {
                 color('reset'), " with source code for $envEXA\r\n";
             }
             # Write files
-            while ($tmpbodydoc =~ m/$BE\[.+?(?<pst_exa_name>$opts_cmd{string}{imgdir}\/.+?-\d+)\}\]\s*(?<exa_src>.+?)\s*$EE/gms) {
+            while ($tmpbodydoc =~ m/$BE\[.+?(?<pst_exa_name>$qimgdir\/.+?-\d+)\}\]\s*(?<exa_src>.+?)\s*$EE/gms) {
                 open my $outstdsrc, '>', "$+{'pst_exa_name'}$ext";
                     print {$outstdsrc} $+{'exa_src'};
                 close $outstdsrc;
@@ -2192,7 +2250,7 @@ if ($outsrc) {
                 color('reset'), " for $envEXA\r\n";
             }
             # Write files
-            while ($tmpbodydoc =~ m/$BE\[.+?(?<pst_exa_name>$opts_cmd{string}{imgdir}\/.+?-\d+)\}\]\s*(?<exa_src>.+?)\s*$EE/gms) {
+            while ($tmpbodydoc =~ m/$BE\[.+?(?<pst_exa_name>$qimgdir\/.+?-\d+)\}\]\s*(?<exa_src>.+?)\s*$EE/gms) {
                 open my $outexafile, '>', "$+{'pst_exa_name'}$ext";
                     print {$outexafile} "$sub_prea\n$+{'exa_src'}\n\\end\{document\}";
                 close $outexafile;
@@ -2257,6 +2315,10 @@ $preamout   =~ s/($find)/$replace{$1}/g;
 $atbeginout =~ s/(remove$tmp)/remove/g;
 $atbeginout =~ s/($find)/$replace{$1}/g;
 
+### Check if PSTricks is loaded in preamble
+my $pstricks_pkg = qr/\b(?:pst-\w+|pstricks(?:-add|-pdf)?|psfrag|psgo|vaucanson-g|auto-pst-pdf(?:-lua)?)\b/x;
+my $has_pstricks = "$atbeginout$preamout" =~ /^[^%\n]*\\(?:usepackage|RequirePackage)\s*(?:\[[^]]*\])?\s*\{[^}]*?$pstricks_pkg/m;
+
 ### We created a preamble for individual files with all environments
 $sub_prea = $opts_cmd{boolean}{noprew} ? "$atbeginout$pstpdfpkg$preamout".'\begin{document}'
           :                              "$atbeginout$previewpkg$preamout"
@@ -2264,29 +2326,29 @@ $sub_prea = $opts_cmd{boolean}{noprew} ? "$atbeginout$pstpdfpkg$preamout".'\begi
 
 ### Create a one file with "all" PSTexample environments extracted
 if ($PSTexa) {
-    @exa_extract = undef;
+    @exa_extract = ();
     Log("Adding packages to $name-$opts_cmd{string}{prefix}-exa-$tmp$ext");
     Logline($pstpdfpkg);
     Log('Convert plain TeX syntax for pspicture and psgraph to LaTeX syntax in PSTexample environments');
-    while ($tmpbodydoc =~ m/$BE\[.+? $opts_cmd{string}{imgdir}\/.+?-\d+\}\] .+?$EE/pgsmx ) { # search
+    while ($tmpbodydoc =~ m/$BE\[.+? $qimgdir\/.+?-\d+\}\] .+?$EE/pgsmx ) { # search
         my ($pos_inicial, $pos_final) = ($-[0], $+[0]);
         my $encontrado = ${^MATCH};
-        $encontrado =~ s/\\pspicture(\*)?(.+?)\\endpspicture/\\begin\{pspicture$1\}$2\\end\{pspicture$1\}/gmsx;
-        $encontrado =~ s/\\psgraph(\*)?(.+?)\\endpsgraph/\\begin\{psgraph$1\}$2\\end\{psgraph$1\}/gmsx;
+        $encontrado =~ s/\\pspicture(\*?)(.+?)\\endpspicture/\\begin\{pspicture$1\}$2\\end\{pspicture$1\}/gmsx;
+        $encontrado =~ s/\\psgraph(\*?)(.+?)\\endpsgraph/\\begin\{psgraph$1\}$2\\end\{psgraph$1\}/gmsx;
         substr $tmpbodydoc, $pos_inicial, $pos_final-$pos_inicial, $encontrado;
         pos ($tmpbodydoc) = $pos_inicial + length $encontrado;
     }
     # Write files
     Infoline("Creating $name-$opts_cmd{string}{prefix}-exa-$tmp$ext with $exaNo $envEXA extracted");
-    while ($tmpbodydoc =~ m/$BE\[.+? $opts_cmd{string}{imgdir}\/.+?-\d+\}\](?<exa_src>.+?)$EE/gmsx ) { # search
-        push @exa_extract, $+{'exa_src'}."\\newpage\n";
-        open my $allexaenv, '>', "$name-$opts_cmd{string}{prefix}-exa-$tmp$ext";
-            print {$allexaenv} "$atbeginout$pstpdfpkg$preamout".'\begin{document}'."@exa_extract"."\\end\{document\}";
-        close $allexaenv;
+    while ($tmpbodydoc =~ m/$BE\[.+? $qimgdir\/.+?-\d+\}\](?<exa_src>.+?)$EE/gmsx ) { # search
+        push @exa_extract, $+{'exa_src'};
     }
+    open my $allexaenv, '>', "$name-$opts_cmd{string}{prefix}-exa-$tmp$ext";
+        print {$allexaenv} "$atbeginout$pstpdfpkg$preamout".'\begin{document}'.join("\n\\newpage\n", @exa_extract)."\n\\end\{document\}\n";
+    close $allexaenv;
     # Remove [graphic={...}] in PSTexample example environments
-    $tmpbodydoc =~ s/($BE)(?:\[graphic=\{\[scale=1\]$opts_cmd{string}{imgdir}\/.+?-\d+\}\])/$1/gmsx;
-    $tmpbodydoc =~ s/($BE\[.+?)(?:,graphic=\{\[scale=1\]$opts_cmd{string}{imgdir}\/.+?-\d+\})(\])/$1$2/gmsx;
+    $tmpbodydoc =~ s/($BE)(?:\[graphic=\{\[scale=1\]$qimgdir\/.+?-\d+\}\])/$1/gmsx;
+    $tmpbodydoc =~ s/($BE\[.+?)(?:,graphic=\{\[scale=1\]$qimgdir\/.+?-\d+\})(\])/$1$2/gmsx;
     # Moving and renaming
     if ($opts_cmd{boolean}{norun}) {
         Infoline("Moving and renaming $name-$opts_cmd{string}{prefix}-exa-$tmp$ext to $name-$opts_cmd{string}{prefix}-exa-all$ext");
@@ -2325,11 +2387,12 @@ if ($STDenv) {
         if ($opts_cmd{boolean}{noprew}) {
             my @env_extract;
             while ($tmpbodydoc =~ m/(?:$BP)(?<env_src>.+?)(?:$EP)/gms) {
-                push @env_extract, $+{'env_src'}."\\newpage\n";
+                push @env_extract, $+{'env_src'};
             }
             Log("Adding packages to $name-$opts_cmd{string}{prefix}-$tmp$ext");
             Logline($pstpdfpkg);
-            print {$allstdenv} $sub_prea."@env_extract"."\\end{document}";
+            # No \newpage at the end, fails with \DocumentMetadata and dvilualatex>dvips
+            print {$allstdenv} $sub_prea.join("\n\\newpage\n", @env_extract)."\n\\end{document}\n";
         }
         else {
             Log("Adding packages to $name-$opts_cmd{string}{prefix}-$tmp$ext");
@@ -2363,30 +2426,34 @@ if ($STDenv) {
     }
 }
 
+### For xelatex and PSTricks use the same configuration as xelatex-unsafe
+### (gs with -dNOSAFER -dALLOWPSTRANSPARENCY), only when PSTricks is loaded
+my @xdvipdfmx_cfg;
+if ($compiler eq 'xelatex' and $has_pstricks) {
+    Log('PSTricks found, using dvipdfmx-unsafe.cfg for xdvipdfmx (as xelatex-unsafe)');
+    @xdvipdfmx_cfg = ('-i', 'dvipdfmx-unsafe.cfg');
+}
+
 ### Compiler and generate PDF files -dALLOWPSTRANSPARENCY
 if (!$opts_cmd{boolean}{norun}) {
 Log('Generate a PDF file with all captured environments');
 my @compiler = (1..$opts_cmd{string}{runs});
 opendir (my $DIR, $workdir);
     while (readdir $DIR) {
-        if (/(?<name>$name-$opts_cmd{string}{prefix}(-exa)?)(?<type>-$tmp$ext)/) {
+        if (/^(?<name>$qname-$qprefix(-exa)?)(?<type>-$tmp\Q$ext\E)$/) {
             Log("Compiling the file $+{name}$+{type} using [$msg_compiler]");
             print "Compiling the file $+{name}$+{type} using ", color('magenta'), "[$msg_compiler]\r\n",color('reset');
             for (@compiler){
-                RUNOSCMD("$compiler $opt_compiler","$+{name}$+{type}",'show');
+                RUNOSCMD([split ' ', "$compiler $opt_compiler"], ["$+{name}$+{type}"], 'show');
             }
             # Using xdvipdfmx
             if ($compiler eq 'xelatex') {
-                RUNOSCMD("xdvipdfmx $quiet -E", "-o $+{name}-$tmp.pdf $+{name}-$tmp.xdv",'show');
+                RUNOSCMD(['xdvipdfmx', @xdvipdfmx_cfg, $quiet, '-E'], ['-o', "$+{name}-$tmp.pdf", "$+{name}-$tmp.xdv"], 'show');
             }
             # Compiling file using latex>dvips>ps2pdf
-            if ($compiler eq 'dvips' or $compiler eq 'latex' or $compiler eq 'dvilualatex') {
-                RUNOSCMD("dvips $quiet -Ppdf", "-o $+{name}-$tmp.ps $+{name}-$tmp.dvi",'show');
-                RUNOSCMD("ps2pdf -sPDFSETTINGS=prepress -sAutoRotatePages=None -dALLOWPSTRANSPARENCY", "$+{name}-$tmp.ps  $+{name}-$tmp.pdf",'show');
-            }
-            # Compiling file using latex>dvipdfmx
-            if ($compiler eq 'dvipdf') {
-                RUNOSCMD("dvipdfmx $quiet", "$+{name}-$tmp.dvi",'show');
+            if ($compiler eq 'latex' or $compiler eq 'dvilualatex') {
+                RUNOSCMD(['dvips', $quiet, '-Ppdf'], ['-o', "$+{name}-$tmp.ps", "$+{name}-$tmp.dvi"], 'show');
+                RUNOSCMD([qw(ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY)], ["$+{name}-$tmp.ps", "$+{name}-$tmp.pdf"], 'show');
             }
             # Moving and renaming temp files with source code
             Infoline("Moving and renaming $+{name}$+{type} to $+{name}-all$ext");
@@ -2409,12 +2476,12 @@ opendir (my $DIR, $workdir);
             # pdfcrop
             if (!$opts_cmd{boolean}{nocrop}) {
                 Infoline("Cropping the file $+{name}-$tmp.pdf");
-                RUNOSCMD("pdfcrop $opt_crop", "$+{name}-$tmp.pdf $+{name}-$tmp.pdf",'show');
+                RUNOSCMD([split ' ', "pdfcrop $opt_crop"], ["$+{name}-$tmp.pdf", "$+{name}-$tmp.pdf"], 'show');
             }
             # gray
             if ($opts_cmd{boolean}{gray}) {
                 Infoline("Creating the file $+{name}-all.pdf [gray] in $tempDir");
-                RUNOSCMD("$gscmd $quiet $opt_gs_dev{gray} ","-o $tempDir/$+{name}-all.pdf $workdir/$+{name}-$tmp.pdf",'show');
+                RUNOSCMD([$gscmd, $quiet, split(' ', $opt_gs_dev{gray})], ['-o', "$tempDir/$+{name}-all.pdf", "$workdir/$+{name}-$tmp.pdf"], 'show');
             }
             else {
                 Infoline("Creating the file $+{name}-all.pdf in $tempDir");
@@ -2438,17 +2505,17 @@ if (!$opts_cmd{boolean}{norun}) {
     opendir(my $DIR, $tempDir);
         while (readdir $DIR) {
             # PDF/PNG/JPG/BMP/TIFF format supported by ghostscript
-            if (/(?<name>$name-$opts_cmd{string}{prefix}(-exa)?)(?<type>-all\.pdf)/) {
+            if (/^(?<name>$qname-$qprefix(-exa)?)(?<type>-all\.pdf)$/) {
                 for my $var (qw(pdf png jpg bmp tif)) {
                     if (defined $opts_cmd{image}{$var}) {
                         Log("Generating format [$var] from file $+{name}$+{type} in $imgdirpath using $gscmd");
                         print 'Generating format', color('blue'), " [$var] ", color('reset'),"from file $+{name}$+{type}\r\n";
-                        RUNOSCMD("$gscmd $quiet $opt_gs_dev{$var} ", "-o $workdir/$opts_cmd{string}{imgdir}/$+{name}-%1d.$var $tempDir/$+{name}$+{type}",'show');
+                        RUNOSCMD([$gscmd, $quiet, split(' ', $opt_gs_dev{$var})], ['-o', "$workdir/$opts_cmd{string}{imgdir}/$+{name}-%1d.$var", "$tempDir/$+{name}$+{type}"], 'show');
                     }
                 }
             }
             # EPS/PPM/SVG format supported by poppler-utils
-            if (/(?<name>$name-$opts_cmd{string}{prefix}-exa)(?<type>-all\.pdf)/) { # pst-exa package
+            if (/^(?<name>$qname-$qprefix-exa)(?<type>-all\.pdf)$/) { # pst-exa package
                 for my $var (qw(eps ppm svg)) {
                     if (defined $opts_cmd{image}{$var}) {
                         Log("Generating format [$var] from file $+{name}$+{type} in $imgdirpath using $cmd_poppler{$var}");
@@ -2457,12 +2524,12 @@ if (!$opts_cmd{boolean}{norun}) {
                             Infocolor('Running', "$cmd_poppler{$var} $opt_poppler{$var}");
                         }
                         for (my $epsNo = 1; $epsNo <= $exaNo; $epsNo++) {
-                            RUNOSCMD("$cmd_poppler{$var} $opt_poppler{$var}", "-f $epsNo -l $epsNo $tempDir/$+{name}$+{type} $workdir/$opts_cmd{string}{imgdir}/$+{name}-$epsNo.$var",'only');
+                            RUNOSCMD([$cmd_poppler{$var}, split(' ', $opt_poppler{$var})], ['-f', $epsNo, '-l', $epsNo, "$tempDir/$+{name}$+{type}", "$workdir/$opts_cmd{string}{imgdir}/$+{name}-$epsNo.$var"], 'only');
                         }
                     }
                 }
             }
-            if (/(?<name>$name-$opts_cmd{string}{prefix})(?<type>-all\.pdf)/) {
+            if (/^(?<name>$qname-$qprefix)(?<type>-all\.pdf)$/) {
                 for my $var (qw(eps ppm svg)) {
                     if (defined $opts_cmd{image}{$var}) {
                         Log("Generating format [$var] from file $+{name}$+{type} in $imgdirpath using $cmd_poppler{$var}");
@@ -2471,7 +2538,7 @@ if (!$opts_cmd{boolean}{norun}) {
                             Infocolor('Running', "$cmd_poppler{$var} $opt_poppler{$var}");
                         }
                         for (my $epsNo = 1; $epsNo <= $envNo; $epsNo++) {
-                            RUNOSCMD("$cmd_poppler{$var} $opt_poppler{$var}", "-f $epsNo -l $epsNo $tempDir/$+{name}$+{type} $workdir/$opts_cmd{string}{imgdir}/$+{name}-$epsNo.$var",'only');
+                            RUNOSCMD([$cmd_poppler{$var}, split(' ', $opt_poppler{$var})], ['-f', $epsNo, '-l', $epsNo, "$tempDir/$+{name}$+{type}", "$workdir/$opts_cmd{string}{imgdir}/$+{name}-$epsNo.$var"], 'only');
                         }
                     }
                 }
@@ -2486,7 +2553,7 @@ if (!$opts_cmd{boolean}{norun}) {
         }
         opendir(my $DIR, $opts_cmd{string}{imgdir});
             while (readdir $DIR) {
-                if (/(?<name>$name-$opts_cmd{string}{prefix}(-exa)?-\d+\.ppm)(?<sep>-\d+)(?<ppm>\.ppm)/) {
+                if (/^(?<name>$qname-$qprefix(-exa)?-\d+\.ppm)(?<sep>-\d+)(?<ppm>\.ppm)$/) {
                     if ($verbose){
                         Infocolor('Running', "mv $+{name}$+{sep}$+{ppm} $+{name}");
                     }
@@ -2536,7 +2603,7 @@ if (@pst_exa and $outfile) {
                    (\\usepackage\[)\s*(swpl|tcb)\s*(\]\{pst-exa\})/\%$1$2,pdf$3/msxg;
     if (exists $pst_exa{tcb}) {
         Log("Support for \\usepackage[tcb,pdf]\{pst-exa\} for $opts_cmd{string}{output}$outext");
-        $bodydoc =~ s/(graphic=\{)\[(scale=\d*)\]($opts_cmd{string}{imgdir}\/$name-$opts_cmd{string}{prefix}-exa-\d*)\}/$1$2\}\{$3\}/gsmx;
+        $bodydoc =~ s/(graphic=\{)\[(scale=\d*)\]($qimgdir\/$qname-$qprefix-exa-\d*)\}/$1$2\}\{$3\}/gsmx;
     }
 }
 
@@ -2598,7 +2665,7 @@ if (@graphicspath and $outfile) {
         my $encontrado = ${^MATCH};
         if ($encontrado =~ /$graphicspath/) {
             my  $argumento = $1;
-            if ($argumento !~ /\{$opts_cmd{string}{imgdir}\/\}/) {
+            if ($argumento !~ /\{$qimgdir\/\}/) {
                 $argumento .= "\{$opts_cmd{string}{imgdir}/\}";
                 my  $cambio = "\\graphicspath{$argumento}";
                 substr $preamble, $pos_inicial, $pos_final-$pos_inicial, $cambio;
@@ -2659,7 +2726,6 @@ if ($findgraphicx ne 'false' and $outfile) {
     Log("Couldn't capture the graphicx package for $opts_cmd{string}{output}$ext in preamble");
     my $ltxlog;
     my @graphicx;
-    my $null = devnull();
     # Copy preamble and revert changes
     my $preambletmp = $preamble;
     $preambletmp =~ s/($find)/$replace{$1}/g;
@@ -2689,7 +2755,7 @@ if ($findgraphicx ne 'false' and $outfile) {
     if ($opts_cmd{compiler}{latex}) { $compiler = 'pdflatex'; }
     if ($opts_cmd{compiler}{dvilua}) { $compiler = 'lualatex'; }
     # Compiling file
-    RUNOSCMD("$compiler $write18 -interaction=batchmode", "$name-$opts_cmd{string}{prefix}-$tmp$ext >$null", 'only');
+    RUNOSCMD([$compiler, $write18, '-interaction=batchmode'], ["$name-$opts_cmd{string}{prefix}-$tmp$ext"], 'only');
     # Restore arara compiler
     if ($opts_cmd{compiler}{arara}) { $compiler = 'arara'; }
     Log("Search graphicx package in $name-$opts_cmd{string}{prefix}-$tmp.log");
@@ -2785,7 +2851,7 @@ if (%delete_env and $outfile) {
 ### Create a <output file>
 if ($outfile) {
     # Options for out_file (add $end to outfile)
-    my $out_file = $clean{doc} ? "$preamble\n$bodydoc\n\\end\{document\}"
+    my $out_file = $clean{doc} ? "$preamble\n$bodydoc\n\\end\{document\}\n"
                 :                "$preamble\n$bodydoc\n$enddoc"
                 ;
     # Clean \psset{...} content in <output file>
@@ -2838,19 +2904,19 @@ $compiler = $opts_cmd{compiler}{xetex}   ? 'xelatex'
           ;
 
 ### Set options for latexmk
-my $ltxmkopt = $opts_cmd{compiler}{xetex}  ? "-pdfxe -silent -xelatex=\"xelatex $write18 -recorder %O %S\""
-             : $opts_cmd{compiler}{luatex} ? "-pdflua -silent -lualatex=\"lualatex $write18 -recorder %O %S\""
-             : $opts_cmd{compiler}{dvilua} ? "-pdflua -silent -lualatex=\"lualatex $write18 -recorder %O %S\""
-             : $opts_cmd{compiler}{dvips}  ? "-pdfps -silent -latex=\"latex $write18 -recorder %O %S\""
-             : $opts_cmd{compiler}{dvipdf} ? "-pdfdvi -silent -latex=\"latex $write18 -recorder %O %S\""
-             :                               "-pdf -silent -pdflatex=\"pdflatex $write18 -recorder %O %S\""
+my @ltxmkopt = $opts_cmd{compiler}{xetex}  ? ('-pdfxe', '-silent', "-xelatex=xelatex $write18 -recorder %O %S")
+             : $opts_cmd{compiler}{luatex} ? ('-pdflua', '-silent', "-lualatex=lualatex $write18 -recorder %O %S")
+             : $opts_cmd{compiler}{dvilua} ? ('-pdflua', '-silent', "-lualatex=lualatex $write18 -recorder %O %S")
+             : $opts_cmd{compiler}{dvips}  ? ('-pdfps', '-silent', "-latex=latex $write18 -recorder %O %S")
+             : $opts_cmd{compiler}{dvipdf} ? ('-pdfdvi', '-silent', "-latex=latex $write18 -recorder %O %S")
+             :                               ('-pdf', '-silent', "-pdflatex=pdflatex $write18 -recorder %O %S")
              ;
 
 ### Set options for compiler <output file>
-$opt_compiler = $opts_cmd{compiler}{arara}   ? '--log'
-              : $opts_cmd{compiler}{latexmk} ? "$ltxmkopt"
-              :                                "$write18 -interaction=nonstopmode -recorder"
-              ;
+my @opt_compiler = $opts_cmd{compiler}{arara}   ? ('--log')
+                 : $opts_cmd{compiler}{latexmk} ? @ltxmkopt
+                 :                                ($write18, '-interaction=nonstopmode', '-recorder')
+                 ;
 
 ### Message in command line for compiler
 $msg_compiler = $opts_cmd{compiler}{xetex}  ? 'xelatex'
@@ -2860,7 +2926,7 @@ $msg_compiler = $opts_cmd{compiler}{xetex}  ? 'xelatex'
               : $opts_cmd{compiler}{dvilua} ? 'lualatex'
               : $opts_cmd{compiler}{dvipdf} ? 'latex>dvipdfmx'
               : $opts_cmd{compiler}{arara}  ? 'arara'
-              :                               'latexmk'
+              :                               'pdflatex'
               ;
 
 ### Now set message for latexmk
@@ -2872,15 +2938,15 @@ if ($opts_cmd{compiler}{latexmk}) {
 if (!$opts_cmd{boolean}{norun} and $outfile) {
     Log("Compiling the file $opts_cmd{string}{output}$outext using [$msg_compiler]");
     print "Compiling the file $opts_cmd{string}{output}$outext using ", color('magenta'), "[$msg_compiler]\r\n",color('reset');
-    RUNOSCMD("$compiler $opt_compiler", "$opts_cmd{string}{output}$outext",'show');
+    RUNOSCMD([$compiler, @opt_compiler], ["$opts_cmd{string}{output}$outext"], 'show');
     # Compiling <output file> using dvips>ps2pdf
     if ($opts_cmd{compiler}{dvips}) {
-        RUNOSCMD("dvips $quiet -Ppdf", "$opts_cmd{string}{output}.dvi",'show');
-        RUNOSCMD("ps2pdf -sPDFSETTINGS=prepress -sAutoRotatePages=None", "$opts_cmd{string}{output}.ps $opts_cmd{string}{output}.pdf", 'show');
+        RUNOSCMD(['dvips', $quiet, '-Ppdf'], ["$opts_cmd{string}{output}.dvi"], 'show');
+        RUNOSCMD([qw(ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY)], ["$opts_cmd{string}{output}.ps", "$opts_cmd{string}{output}.pdf"], 'show');
     }
     # Compiling <output file> using latex>dvipdfmx
     if ($opts_cmd{compiler}{dvipdf}) {
-        RUNOSCMD("dvipdfmx $quiet", "$opts_cmd{string}{output}.dvi", 'show');
+        RUNOSCMD(['dvipdfmx', $quiet], ["$opts_cmd{string}{output}.dvi"], 'show');
     }
 }
 
@@ -2895,18 +2961,19 @@ if (defined $opts_cmd{string}{output}) {
     push @protected, "$opts_cmd{string}{output}$outext", "$opts_cmd{string}{output}.pdf";
 }
 
+### Only files created by this script (temporary or <output file> auxiliary)
+my $qoutput = defined $opts_cmd{string}{output} ? quotemeta $opts_cmd{string}{output} : undef;
+my $owned   = defined $qoutput ? qr/^(?:$qname-$qprefix(?:-exa)?-$tmp|$qoutput)\./
+            :                    qr/^$qname-$qprefix(?:-exa)?-$tmp\./
+            ;
+
 ### Find files
-find(\&aux_files, $workdir);
-sub aux_files{
-    my $findtmpfiles = $_;
-    if (-f $findtmpfiles && $findtmpfiles =~ m/$name-$opts_cmd{string}{prefix}(-exa)?-$tmp.+?$/) { # search
-        push @tmpfiles, $_;
-    }
-    return;
-}
+opendir (my $WDIR, $workdir);
+    push @tmpfiles, grep { -f $_ and /^$qname-$qprefix(?:-exa)?-$tmp\./ } readdir $WDIR;
+closedir $WDIR;
 
 ### Add if exists
-if (-e 'arara.log') {
+if ($opts_cmd{compiler}{arara} and -e 'arara.log') {
     push @flsfile, 'arara.log';
 }
 if (-e "$name-$opts_cmd{string}{prefix}-$tmp.fls") {
@@ -2915,7 +2982,7 @@ if (-e "$name-$opts_cmd{string}{prefix}-$tmp.fls") {
 if (-e "$name-$opts_cmd{string}{prefix}-exa-$tmp.fls") {
     push @flsfile, "$name-$opts_cmd{string}{prefix}-exa-$tmp.fls";
 }
-if (-e "$opts_cmd{string}{output}.fls") {
+if ($outfile and -e "$opts_cmd{string}{output}.fls") {
     push @flsfile, "$opts_cmd{string}{output}.fls";
 }
 
@@ -2925,7 +2992,8 @@ for my $filename(@flsfile){
         push @tmpfiles, grep /^$flsline/,<$RECtmp>;
     close $RECtmp;
 }
-foreach (@tmpfiles) { s/^$flsline\s+|\s+$//g; }
+foreach (@tmpfiles) { s/^$flsline\s+|\s+$//g; s{^\./}{}; }
+@tmpfiles = grep { /$owned/ and -f $_ } @tmpfiles;
 push @tmpfiles, @flsfile;
 @tmpfiles = uniq(@tmpfiles);
 @tmpfiles = array_minus(@tmpfiles, @protected);
@@ -2969,7 +3037,7 @@ if ($opts_cmd{boolean}{zip} or $opts_cmd{boolean}{tar}) {
     find(\&zip_tar, $opts_cmd{string}{imgdir});
     sub zip_tar{
         my $filesto = $_;
-        if (-f $filesto && $filesto =~ m/$name-$opts_cmd{string}{prefix}-.+?$/) { # search
+        if (-f $filesto && $filesto =~ m/^$qname-$qprefix-./) { # search
             push @savetozt, $File::Find::name;
         }
         return;
@@ -2984,7 +3052,7 @@ if ($opts_cmd{boolean}{zip} or $opts_cmd{boolean}{tar}) {
         else{
             print "Creating the file ", color('magenta'), "[$archivetar.zip]",
             color('reset'), " with generate files in ./$opts_cmd{string}{imgdir}\r\n";
-            Log("Written the file $archivetar.tar.gz in $workdir");
+            Log("Written the file $archivetar.zip in $workdir");
         }
         zip \@savetozt => "$archivetar.zip";
     }
@@ -3014,7 +3082,7 @@ if (!$opts_cmd{boolean}{norun} and (!$opts_cmd{boolean}{srcenv} and !$opts_cmd{b
 if ($opts_cmd{boolean}{norun} and ($opts_cmd{boolean}{srcenv} or $opts_cmd{boolean}{subenv})) {
     Log("The generated files are in $imgdirpath");
 }
-if ($outfile) { Log("The file $opts_cmd{string}{output}$ext are in $workdir"); }
+if ($outfile) { Log("The file $opts_cmd{string}{output}$outext are in $workdir"); }
 
 Infocolor('Finish', "The execution of $scriptname has been successfully completed");
 
@@ -3184,8 +3252,8 @@ compiler F<output>.
 
 =item B<--dvipdf>
 
-Using C<latexE<gt>dvipdfmx> for compiler F<input> and C<latexE<gt>dvipdfmx> for compiler
-F<output>.
+Using C<latexE<gt>dvipsE<gt>ps2pdf> for compiler F<input> and C<latexE<gt>dvipdfmx> for
+compiler F<output>.
 
 =item B<--xetex>
 
@@ -3266,7 +3334,7 @@ Pablo González Luengo, I<pablgonz@yahoo.com>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright 2013-2024 Pablo González, I<pablgonz@yahoo.com>.
+Copyright 2013-2026 Pablo González, I<pablgonz@yahoo.com>.
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
