@@ -390,6 +390,26 @@ local function normalize(text)
   return text
 end
 
+-- Lines that differ between the reference and the result (for the log)
+local function show_diff(ref, result)
+  local function lines(text)
+    local t = {}
+    for l in (text .. "\n"):gmatch("(.-)\n") do table.insert(t, l) end
+    return t
+  end
+  local a, b = lines(ref), lines(result)
+  local count = 0
+  for i = 1, math.max(#a, #b) do
+    if a[i] ~= b[i] then
+      print("     line " .. i .. ":")
+      print("       ref: " .. tostring(a[i]))
+      print("       new: " .. tostring(b[i]))
+      count = count + 1
+      if count == 5 then print("     ..."); break end
+    end
+  end
+end
+
 -- Run one test, returns the (normalized) result and a list of errors
 local function run_imgtest(t)
   local dir = imgworkdir .. "/" .. t.id
@@ -494,11 +514,13 @@ local function imgtests_main(save)
         elseif normalize(ref) ~= result then
           write_file(dir .. "/" .. t.id .. ".tlg", result)
           table.insert(errors, "differs from " .. reffile .. " (see " .. dir .. "/" .. t.id .. ".tlg)")
+          t.diff = { normalize(ref), result }
         end
       end
       if #errors > 0 then
         print("** FAILED: " .. t.id .. " (" .. t.opts .. " " .. t.file .. ")")
         for _, e in ipairs(errors) do print("   - " .. e) end
+        if t.diff then show_diff(t.diff[1], t.diff[2]) end
         table.insert(failed, t.id)
       else
         os_message((save and "Saved: " or "OK: ") .. t.id)
