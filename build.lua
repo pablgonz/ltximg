@@ -300,6 +300,7 @@ add("pst-exa-tcb-gray", "test-pst-exa-tcb.tex", "--latex --gray", { output = tru
 add("TIKZ-shell", "test-TIKZ.tex", "--xetex --shell", { output = true })
 add("tkz-minted-arara-shell", "test-tkz-minted-arara.tex", "--xetex --shell", { output = true })
 add("norun", "test-norun.tex", "--norun")
+add("pst-dvipdfmx-xbb", "test-pst-dvipdfmx.tex", "--dvipdf", { output = true })
 
 -- 3. Image formats (ghostscript and poppler)
 add("formats-gs", "test-tikz-simple.tex", "--latex -p -j -b -t -g --zip --tar")

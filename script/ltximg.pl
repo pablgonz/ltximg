@@ -2934,6 +2934,22 @@ if ($opts_cmd{compiler}{latexmk}) {
     $msg_compiler = 'latexmk';
 }
 
+### For latex>dvipdfmx write the bounding box (.xbb) of the PDF images, so
+### the <output file> can be compiled without shell escape (extractbb)
+if (!$opts_cmd{boolean}{norun} and $outfile and $opts_cmd{compiler}{dvipdf}) {
+    opendir (my $XDIR, $opts_cmd{string}{imgdir});
+        my @pdfimages = sort grep { /^$qname-$qprefix(?:-exa)?-\d+\.pdf$/ } readdir $XDIR;
+    closedir $XDIR;
+    Log('Write the bounding box (.xbb) of the PDF images using extractbb');
+    for my $pdfimg (@pdfimages) {
+        if (!eval { RUNOSCMD(['extractbb', $quiet, '-x'], ["$opts_cmd{string}{imgdir}/$pdfimg"], 'only'); 1 }) {
+            Log("Warning!!: extractbb failed for $pdfimg");
+            Infocolor('Warning', "extractbb failed, the .xbb files were not written");
+            last;
+        }
+    }
+}
+
 ### Compiling <output file>
 if (!$opts_cmd{boolean}{norun} and $outfile) {
     Log("Compiling the file $opts_cmd{string}{output}$outext using [$msg_compiler]");

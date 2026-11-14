@@ -1,0 +1,19 @@
+ltximg regression test: pst-dvipdfmx-xbb
+command: ltximg --dvipdf -o test-pst-dvipdfmx-out test-pst-dvipdfmx.tex
+exit: ok
+files:
+  images/test-pst-dvipdfmx-fig-1.pdf
+  images/test-pst-dvipdfmx-fig-1.xbb
+  images/test-pst-dvipdfmx-fig-all.tex
+  test-pst-dvipdfmx-out.pdf
+  test-pst-dvipdfmx-out.tex
+---- test-pst-dvipdfmx-out.tex ----
+\documentclass{article}
+\usepackage[dvipdfmx]{graphicx}\usepackage{pstricks}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+\includegraphics[scale=1]{test-pst-dvipdfmx-fig-1}
+\end{document}
+
