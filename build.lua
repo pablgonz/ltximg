@@ -4,8 +4,8 @@
 
 -- Identification
 module  = "ltximg"
-scriptv = "2.2"
-scriptd = "2024-04-15"
+scriptv = "2.3"
+scriptd = "2026-11-14"
 ctanpkg = module
 ctanzip = ctanpkg.."-"..scriptv
 
@@ -40,7 +40,7 @@ flatten = true
 packtdszip = false
 
 -- Update date and version
-tagfiles = {"ltximg-doc.tex", "README.md", "ltximg.pl"}
+tagfiles = {"ltximg-doc.tex", "README.md", "ltximg.pl", "ltximg.1"}
 
 function update_tag(file, content, tagname, tagdate)
   if string.match(file, "%.tex$") then
@@ -58,6 +58,11 @@ function update_tag(file, content, tagname, tagdate)
    content = string.gsub(content,
                           "version %((.-)%)",
                           "version ("..scriptv..")")
+  end
+  if string.match(file, "ltximg%.1$") then
+    content = string.gsub(content,
+                          "(%.TH ltximg 1 )%d%d%d%d%-%d%d%-%d%d %S+",
+                          "%1"..scriptd.." "..scriptv)
   end
   if string.match(file, "ltximg.pl$") then
     local scriptv = "v"..scriptv
@@ -88,10 +93,11 @@ local function check_marked_tags()
 
   if scriptv == m_docv and scriptd == m_docd then
     os_message("Checking version and date in ltximg-doc.tex")
-  else
-    print("** Warning: ltximg-doc.tex is marked with version "..m_docv.." and date "..m_docd)
-    print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+    return true
   end
+  print("** Warning: ltximg-doc.tex is marked with version "..tostring(m_docv).." and date "..tostring(m_docd))
+  print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+  return false
 end
 
 -- Create check_script_tags() function
@@ -106,10 +112,11 @@ local function check_script_tags()
 
   if scriptv == m_scriptv and scriptd == m_scriptd then
     os_message("Checking version and date in ltximg.pl")
-  else
-    print("** Warning: ltximg.pl is marked with version "..m_scriptv.." and date "..m_scriptd)
-    print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+    return true
   end
+  print("** Warning: ltximg.pl is marked with version "..tostring(m_scriptv).." and date "..tostring(m_scriptd))
+  print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+  return false
 end
 
 -- Create check_readme_tags() function
@@ -123,26 +130,52 @@ local function check_readme_tags()
 
   if scriptv == m_readmev and scriptd == m_readmed then
     os_message("Checking version and date in README.md")
-  else
-    print("** Warning: README.md is marked with version "..m_readmev.." and date "..m_readmed)
-    print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+    return true
   end
+  print("** Warning: README.md is marked with version "..tostring(m_readmev).." and date "..tostring(m_readmed))
+  print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+  return false
+end
+
+-- Create check_man_tags() function
+local function check_man_tags()
+  local f = assert(io.open("script/ltximg.1", "r"))
+  local man_tags = f:read("*all")
+  f:close()
+  local m_mand, m_manv = string.match(man_tags, "%.TH ltximg 1 (%d%d%d%d%-%d%d%-%d%d) (%S+)")
+  if scriptv == m_manv and scriptd == m_mand then
+    os_message("Checking version and date in ltximg.1")
+    return true
+  end
+  print("** Warning: ltximg.1 is marked with version "..tostring(m_manv).." and date "..tostring(m_mand))
+  print("** Warning: build.lua is marked with version "..scriptv.." and date "..scriptd)
+  return false
+end
+
+-- Check all files
+local function check_all_tags()
+  local ok_readme = check_readme_tags()
+  local ok_doc    = check_marked_tags()
+  local ok_script = check_script_tags()
+  local ok_man    = check_man_tags()
+  return ok_readme and ok_doc and ok_script and ok_man
 end
 
 -- Config tag_hook
 function tag_hook(tagname)
-  check_readme_tags()
-  check_marked_tags()
-  check_script_tags()
+  check_all_tags()
+  return 0
 end
 
--- Add "tagged" target to l3build CLI
-if options["target"] == "tagged" then
-  check_readme_tags()
-  check_marked_tags()
-  check_script_tags()
-  os.exit()
-end
+-- Add "tagcheck" target to l3build CLI
+target_list.tagcheck = {
+  desc = "Check version and date in files",
+  help = "Reports every file whose version or date differs from build.lua.",
+  func = function()
+    if check_all_tags() then return 0 end
+    return 1
+  end,
+}
 
 -- Generating LaTeX documentation
 typesetfiles  = {"ltximg-doc.tex"}
@@ -191,10 +224,10 @@ function docinit_hook()
       return errorlevel
     end
     print("Typesetting ltximg.man1.pdf")
-    print("** Running: man -Tpdf ./"..file..".1 > "..file..".man1.pdf")
-    errorlevel = run(typesetdir, "man -Tpdf ./"..file..".1 > "..file..".man1.pdf")
+    print("** Running: groff -man -Tpdf "..file..".1 > "..file..".man1.pdf")
+    errorlevel = run(typesetdir, "groff -man -Tpdf "..file..".1 > "..file..".man1.pdf")
     if errorlevel ~= 0 then
-      error("** Error!!: man -Tpdf ./"..file..".1 > "..file..".man1.pdf")
+      error("** Error!!: groff -man -Tpdf "..file..".1 > "..file..".man1.pdf")
       return errorlevel
     end
     -- Update man file in ./script
@@ -559,9 +592,9 @@ if options["target"] == "release" then
     error("** Error!!: There are pending commits, please run git push")
   end
   -- Check tags
-  check_readme_tags()
-  check_marked_tags()
-  check_script_tags()
+  if not check_all_tags() then
+    error("** Error!!: Version and date are not the same in all files, run: l3build tag")
+  end
 
   local scriptv = "v"..scriptv
   errorlevel = os.execute("git tag -a "..scriptv.." -m 'Release "..scriptv.." "..scriptd.."'")

@@ -43,8 +43,8 @@ my $workdir = cwd;
 ### Script identification
 my $scriptname = 'ltximg';
 my $program    = 'LTXimg';
-my $nv         = 'v2.2';
-my $date       = '2024-04-15';
+my $nv         = 'v2.3';
+my $date       = '2026-11-14';
 my $copyright  = <<"END_COPYRIGHT" ;
 [$date] - LaTeX environments to image and standalone files
 END_COPYRIGHT
@@ -3196,7 +3196,8 @@ Capture C<\psset> and C<\tikzset> to extract.
 
 =item B<-n>, B<--noprew>
 
-Create images files without I<preview> package.
+Create images files without I<preview> package. This option is used
+automatically when the F<input> file has C<\DocumentMetadata>.
 
 =item B<-r> I<integer>, B<--runs>=I<integer>
 
@@ -3213,19 +3214,23 @@ Set margins in bp for I<pdfcrop> (default: 0).
 
 =item B<-o> F<filename>, B<--output>=F<filename>
 
-Create F<output> file.
+Create F<output> file. The F<filename> can only contain letters, digits,
+C<.>, C<+>, C<-> and C<_>.
 
 =item B<--imgdir>=I<dirname>
 
-Set name of directory to save images and files (default: images).
+Set name of directory to save images and files (default: images). The
+I<dirname> can only contain letters, digits, C<.>, C<+>, C<-> and C<_>.
 
 =item B<--prefix>=I<string>
 
-Set I<prefix> append to each generated files (default: fig).
+Set I<prefix> append to each generated files (default: fig). The I<string>
+can only contain letters, digits, C<.>, C<+>, C<-> and C<_>.
 
 =item B<--myverb>=I<macroname>
 
-Add C<\macroname> to verbatim inline search (default: myverb).
+Add C<\macroname> to verbatim inline search (default: myverb). The
+I<macroname> can only contain letters.
 
 =item B<--clean>=I<doc>|I<pst>|I<tkz>|I<all>|I<off>
 
@@ -3249,7 +3254,8 @@ Create standalone files for environments.
 
 =item B<--shell>
 
-Enable C<\write18{SHELL COMMAND}>.
+Enable C<\write18{SHELL COMMAND}>. For security reasons this option is
+only accepted in the command line, it is ignored in the F<input> file.
 
 =item B<--latex>
 
@@ -3269,11 +3275,14 @@ compiler F<output>.
 =item B<--dvipdf>
 
 Using C<latexE<gt>dvipsE<gt>ps2pdf> for compiler F<input> and C<latexE<gt>dvipdfmx> for
-compiler F<output>.
+compiler F<output>. The bounding box of the images (F<.xbb> files) is written
+with I<extractbb>, so the F<output> file is compiled without shell escape.
 
 =item B<--xetex>
 
-Using C<xelatex> for compiler F<input> and F<output>.
+Using C<xelatex> for compiler F<input> and F<output>. When I<PSTricks> is
+loaded, I<xdvipdfmx> uses F<dvipdfmx-unsafe.cfg> (as C<xelatex-unsafe>) to
+support transparencies.
 
 =item B<--luatex>
 
@@ -3320,6 +3329,12 @@ Add new verbatim write environments.
 Delete environments in F<output> file.
 
 =back
+
+=head1 EXIT STATUS
+
+B<ltximg> exits with status 0 on success and with a non-zero status if an
+error occurs (invalid options or arguments, input file not found or a
+command that fails).
 
 =head1 EXAMPLE
 

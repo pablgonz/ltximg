@@ -32,7 +32,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ghostscript poppler-utils groff man-db
+          sudo apt-get install -y ghostscript poppler-utils groff
 
       - name: Install Ghostscript (Windows)
         if: runner.os == 'Windows'

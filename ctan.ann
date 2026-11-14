@@ -1,6 +1,13 @@
-Changes in this version:
-- It is now possible to extract any environment.
-- Add `log`, `runs`, `latexmk` and `dvilua` options.
-- All calls to the system are captured.
-- Re-write source code acording to Perl v5.3x.
-- Review of documentation.
+Changes in this version (v2.3):
+- External commands are executed without the shell and the names passed in
+  prefix, imgdir, output and myverb are validated.
+- The shell option is ignored when it is passed from the input file.
+- Use -dSAFER in ghostscript.
+- With --xetex and pstricks, xdvipdfmx uses dvipdfmx-unsafe.cfg (as
+  xelatex-unsafe), so transparencies are not lost.
+- Use --noprew when the input file has \DocumentMetadata.
+- With --dvipdf, write .xbb files with extractbb.
+- Fix --margins option, file names with special chars, the exit status and
+  the cleaning of temporary files.
+- Add regression tests and CI on Linux and Windows (TeX Live 2026).
+- Update documentation.
