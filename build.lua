@@ -244,9 +244,12 @@ end
 
 -- Regression tests for ltximg ------------------------------------------------
 --
---   l3build testimg [names]  : run ltximg over the files in ./test and compare
---                              the result with the references in ./test/ref
---   l3build saveimg [names]  : run the tests and (re)write the references
+--   l3build check [names]  : run ltximg over the files in ./test and compare
+--                            the result with the references in ./test/ref
+--   l3build save [names]   : run the tests and (re)write the references
+--
+-- ltximg is a script, so the standard check/save of l3build (which compare
+-- the .log of TeX files in ./testfiles) are replaced by these ones.
 --
 -- Each test runs in its own directory inside ./build/imgtest, with a copy of
 -- ltximg.pl and of its input file. The reference of a test (test/ref/ID.tlg)
@@ -510,7 +513,7 @@ local function imgtests_main(save)
       else
         local ref = read_file(reffile)
         if not ref then
-          table.insert(errors, "no reference, run: l3build saveimg " .. t.id)
+          table.insert(errors, "no reference, run: l3build save " .. t.id)
         elseif normalize(ref) ~= result then
           write_file(dir .. "/" .. t.id .. ".tlg", result)
           table.insert(errors, "differs from " .. reffile .. " (see " .. dir .. "/" .. t.id .. ".tlg)")
@@ -539,15 +542,15 @@ local function imgtests_main(save)
   return 0
 end
 
-target_list.testimg = {
+target_list.check = {
   desc = "Run the regression tests of ltximg (./test, references in ./test/ref)",
-  help = "Accepts test ids or file names: l3build testimg pst-opacity tikz-simple-xetex",
+  help = "Accepts test ids or file names: l3build check pst-opacity tikz-simple-xetex",
   func = function() return imgtests_main(false) end,
 }
 
-target_list.saveimg = {
+target_list.save = {
   desc = "Run the regression tests of ltximg and save the references",
-  help = "Accepts test ids or file names: l3build saveimg pst-opacity",
+  help = "Accepts test ids or file names: l3build save pst-opacity",
   func = function() return imgtests_main(true) end,
 }
 

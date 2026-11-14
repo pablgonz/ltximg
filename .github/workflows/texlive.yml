@@ -18,11 +18,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            command: testimg
+            command: check
           - os: ubuntu-latest
             command: doc
           - os: windows-latest
-            command: testimg
+            command: check
 
     steps:
       - name: Checkout
@@ -67,7 +67,7 @@ jobs:
         run: l3build ${{ matrix.command }}
 
       - name: Archive failed test output
-        if: ${{ failure() && matrix.command == 'testimg' }}
+        if: ${{ failure() && matrix.command == 'check' }}
         uses: actions/upload-artifact@v4
         with:
           name: imgtest-${{ matrix.os }}
