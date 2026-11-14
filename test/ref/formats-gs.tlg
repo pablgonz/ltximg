@@ -1,0 +1,17 @@
+ltximg regression test: formats-gs
+command: ltximg --latex -p -j -b -t -g --zip --tar test-tikz-simple.tex
+exit: ok
+files:
+  images-YYYY-MM-DD.tar.gz
+  images-YYYY-MM-DD.zip
+  images/test-tikz-simple-fig-1.bmp
+  images/test-tikz-simple-fig-1.jpg
+  images/test-tikz-simple-fig-1.pdf
+  images/test-tikz-simple-fig-1.png
+  images/test-tikz-simple-fig-1.tif
+  images/test-tikz-simple-fig-2.bmp
+  images/test-tikz-simple-fig-2.jpg
+  images/test-tikz-simple-fig-2.pdf
+  images/test-tikz-simple-fig-2.png
+  images/test-tikz-simple-fig-2.tif
+  images/test-tikz-simple-fig-all.tex

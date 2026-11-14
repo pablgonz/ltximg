@@ -209,85 +209,295 @@ function docinit_hook()
   return 0
 end
 
--- Create make_tmp_dir() function
-local function make_tmp_dir()
-  -- Fix basename(path) in windows
-  local function basename(path)
-    return path:match("^.*[\\/]([^/\\]*)$")
+-- Regression tests for ltximg ------------------------------------------------
+--
+--   l3build testimg [names]  : run ltximg over the files in ./test and compare
+--                              the result with the references in ./test/ref
+--   l3build saveimg [names]  : run the tests and (re)write the references
+--
+-- Each test runs in its own directory inside ./build/imgtest, with a copy of
+-- ltximg.pl and of its input file. The reference of a test (test/ref/ID.tlg)
+-- has the exit status (ok or error), the list of files left in that directory
+-- and the content of the <output file> (option -o), all normalized. Besides,
+-- every PDF image must have something drawn (ghostscript bbox device) and
+-- some tests check that a file does or does not exist (security tests).
+-- On errors ./build/imgtest is kept, ltximg's output is in ID/ltximg.out.
+
+local imgtestdir = "./test"
+local imgrefdir  = "./test/ref"
+local imgworkdir = "./build/imgtest"
+local is_windows = (os.type == "windows")
+
+-- Helper to check if an executable is in the PATH (Windows and Linux)
+local function has_cmd(cmd)
+  local check = is_windows and ("where " .. cmd .. " > " .. os_null .. " 2>&1")
+                           or ("command -v " .. cmd .. " > " .. os_null .. " 2>&1")
+  local res = os.execute(check)
+  return (res == true or res == 0)
+end
+
+-- Exit status of run(): os.execute gives the raw wait status on Unix
+local function exit_status(st)
+  if type(st) == "boolean" then return st and 0 or 1 end
+  if not is_windows and st > 255 then return (st & 0xFF00) >> 8 end
+  return st
+end
+
+local function read_file(filepath)
+  local f = io.open(filepath, "rb")
+  if not f then return nil end
+  local content = f:read("*all")
+  f:close()
+  return content
+end
+
+local function write_file(filepath, content)
+  local f = assert(io.open(filepath, "wb"))
+  f:write(content)
+  f:close()
+end
+
+-- Engines (compiler options) of ltximg, "" is pdflatex
+local engines = { "", "--latex", "--xetex", "--luatex", "--dvilua", "--dvips -e", "--dvipdf", "--latexmk" }
+
+local function engine_tag(opt)
+  if opt == "" then return "pdflatex" end
+  return (opt:match("^%-%-(%S+)"))
+end
+
+-- List of tests: id, input file, options and extra checks
+--   output  : add "-o <name>-out" (generate the output file)
+--   unix    : only on Linux/macOS (file names not valid on Windows)
+--   needs   : skip the test if this program is not in the PATH
+--   pre     : files to create before running ltximg {name = content}
+--   absent  : files that must not exist after running ltximg
+--   present : files that must exist after running ltximg
+local imgtests = {}
+local function add(id, file, opts, extra)
+  local t = extra or {}
+  t.id, t.file, t.opts = id, file, opts
+  table.insert(imgtests, t)
+end
+
+-- 1. Every engine with TikZ and PSTricks, with and without \DocumentMetadata
+for _, name in ipairs({ "tikz-simple", "tikz-docmeta", "pst-opacity", "pst-docmeta" }) do
+  for _, opt in ipairs(engines) do
+    add(name .. "-" .. engine_tag(opt), "test-" .. name .. ".tex", opt)
   end
-  local tmpname = os.tmpname()
-  tmpdir = basename(tmpname)
-  errorlevel = mkdir(tmpdir)
-  if errorlevel ~= 0 then
-    error("** Error!!: The ./"..tmpdir.." directory could not be created")
-    return errorlevel
-  else
-    os_message("Creating the temporary directory ./"..tmpdir)
+end
+
+-- 2. The test files of the package, with the output file (-o)
+for _, name in ipairs({ "pst-exa-swpl", "pst-exa-tcb", "tikz-std", "pgf-std", "most-std",
+                        "verbatim", "pst-std", "dtx-tags", "pst-scontents", "minted-std",
+                        "arara", "tkz-only" }) do
+  for _, opt in ipairs({ "--latex", "--xetex", "--luatex" }) do
+    add(name .. "-" .. engine_tag(opt), "test-" .. name .. ".tex", opt, { output = true })
   end
+end
+add("pst-std-noprew", "test-pst-std.tex", "--latex -n", { output = true })
+add("verbatim-noprew", "test-verbatim.tex", "--latex -n", { output = true })
+add("pst-exa-tcb-gray", "test-pst-exa-tcb.tex", "--latex --gray", { output = true })
+add("TIKZ-shell", "test-TIKZ.tex", "--xetex --shell", { output = true })
+add("tkz-minted-arara-shell", "test-tkz-minted-arara.tex", "--xetex --shell", { output = true })
+add("norun", "test-norun.tex", "--norun")
+
+-- 3. Image formats (ghostscript and poppler)
+add("formats-gs", "test-tikz-simple.tex", "--latex -p -j -b -t -g --zip --tar")
+add("formats-poppler", "test-tikz-simple.tex", "--latex -e -s -P", { needs = "pdftocairo" })
+
+-- 4. Security and errors
+add("sec-prefix", "test-sec-prefix.tex", "", { absent = { "PWNED" } })
+add("sec-shell", "test-sec-shell.tex", "", { absent = { "PWNED" } })
+add("sec-userfile", "test-sec-userfile.tex", "", { output = true,
+    pre = { ["keep.dat"] = "user file\n" }, present = { "keep.dat" } })
+add("sec-filename", "x;touch PWNED;y.tex", "", { from = "test-tikz-simple.tex",
+    unix = true, absent = { "PWNED" } })
+add("sec-badoption", "test-tikz-simple.tex", "--nosuchoption")
+add("dvips-noeps", "test-tikz-simple.tex", "--dvips")
+
+-- Ghostscript for the bbox device
+local gs_cmd
+for _, c in ipairs({ "gs", "gswin64c", "gswin32c", "rungs" }) do
+  if has_cmd(c) then gs_cmd = c; break end
+end
+
+-- true if the PDF has something drawn on its first page
+local function pdf_has_content(dir, file)
+  local p = io.popen("cd " .. dir .. os_concat .. gs_cmd
+    .. " -q -dSAFER -dBATCH -dNOPAUSE -dFirstPage=1 -dLastPage=1 -sDEVICE=bbox \""
+    .. file .. "\" 2>&1", "r")
+  local out = p:read("*a")
+  p:close()
+  local x1, y1, x2, y2 = out:match("%%%%BoundingBox:%s*(%-?%d+)%s+(%-?%d+)%s+(%-?%d+)%s+(%-?%d+)")
+  return x1 ~= nil and not (x1 == "0" and y1 == "0" and x2 == "0" and y2 == "0")
+end
+
+-- Files in dir (recursive), relative and sorted
+local function list_files(dir, prefix, acc)
+  acc = acc or {}
+  for f in lfs.dir(dir) do
+    if f ~= "." and f ~= ".." then
+      local path = dir .. "/" .. f
+      local rel = prefix and (prefix .. "/" .. f) or f
+      if lfs.attributes(path, "mode") == "directory" then
+        list_files(path, rel, acc)
+      else
+        table.insert(acc, rel)
+      end
+    end
+  end
+  if not prefix then table.sort(acc) end
+  return acc
+end
+
+local function normalize(text)
+  text = text:gsub("\r\n", "\n")
+  text = text:gsub("%d%d%d%d%-%d%d%-%d%d", "YYYY-MM-DD")
+  return text
+end
+
+-- Run one test, returns the (normalized) result and a list of errors
+local function run_imgtest(t)
+  local dir = imgworkdir .. "/" .. t.id
+  mkdir(dir)
+  local src = t.from or t.file
+  local data = read_file(imgtestdir .. "/" .. src)
+  if not data then error("** Error!!: " .. src .. " not found in " .. imgtestdir) end
+  write_file(dir .. "/" .. t.file, data)
+  for name, content in pairs(t.pre or {}) do
+    write_file(dir .. "/" .. name, content)
+  end
+  local stem = t.file:gsub("%.[^.]+$", "")
+  local opts = t.opts
+  if t.output then opts = (opts .. " -o " .. stem .. "-out"):gsub("^ ", "") end
+  local cmd = "perl ../ltximg.pl " .. opts .. " \"" .. t.file .. "\" > ltximg.out 2>&1"
+  local status = exit_status(run(dir, cmd))
+
+  local errors = {}
+  local files = {}
+  local minted = {}
+  for _, f in ipairs(list_files(dir)) do
+    -- the names of the minted cache files depend on the path of the directory
+    local mdir = f:match("^(_minted[^/]*)/")
+    if mdir then
+      if not minted[mdir] then table.insert(files, mdir .. "/ (minted cache)") end
+      minted[mdir] = true
+    elseif f ~= "ltximg.out" and f ~= t.file then
+      table.insert(files, f)
+      if gs_cmd and f:match("%.pdf$") and f:match("^[^/]+/") and not pdf_has_content(dir, f) then
+        table.insert(errors, "blank image " .. f)
+      end
+    end
+  end
+  for _, f in ipairs(t.absent or {}) do
+    if lfs.attributes(dir .. "/" .. f) then table.insert(errors, "file " .. f .. " must not exist") end
+  end
+  for _, f in ipairs(t.present or {}) do
+    if not lfs.attributes(dir .. "/" .. f) then table.insert(errors, "file " .. f .. " must exist") end
+  end
+
+  local result = { "ltximg regression test: " .. t.id,
+                   "command: ltximg " .. (opts ~= "" and (opts .. " ") or "") .. t.file,
+                   "exit: " .. (status == 0 and "ok" or "error"),
+                   "files:" }
+  for _, f in ipairs(files) do table.insert(result, "  " .. f) end
+  if t.output then
+    local out = read_file(dir .. "/" .. stem .. "-out.tex")
+    if out then
+      table.insert(result, "---- " .. stem .. "-out.tex ----")
+      table.insert(result, out)
+    end
+  end
+  return normalize(table.concat(result, "\n") .. "\n"), errors, dir
+end
+
+-- Tests selected on the command line (by id, file name or a part of the id)
+local function selected_tests()
+  local wanted = options["names"]
+  local list = {}
+  for _, t in ipairs(imgtests) do
+    local keep = true
+    if wanted and #wanted > 0 then
+      keep = false
+      for _, w in ipairs(wanted) do
+        if t.id == w or t.file == w or t.file == w .. ".tex" or t.id:find(w, 1, true) then keep = true end
+      end
+    end
+    if keep then table.insert(list, t) end
+  end
+  if #list == 0 then error("** Error!!: No test selected") end
+  return list
+end
+
+local function imgtests_main(save)
+  if has_cmd("perl") == false then error("** Error!!: perl not found") end
+  if not gs_cmd then print("** Warning: ghostscript not found, blank images are not checked") end
+  if direxists(imgworkdir) then rmdir(imgworkdir) end
+  mkdir(imgworkdir)
+  if save then mkdir(imgrefdir) end
+  cp("ltximg.pl", sourcefiledir, imgworkdir)
+  local errorlevel = run(imgworkdir, "perl -cw ltximg.pl > " .. os_null .. " 2>&1")
+  if exit_status(errorlevel) ~= 0 then error("** Error!!: perl -cw ltximg.pl") end
+  os_message("Checking syntax of ltximg.pl")
+
+  local failed, skipped, passed = {}, 0, 0
+  for _, t in ipairs(selected_tests()) do
+    if t.unix and is_windows then
+      print("** Skipping " .. t.id .. " (not on Windows)")
+      skipped = skipped + 1
+    elseif t.needs and not has_cmd(t.needs) then
+      print("** Skipping " .. t.id .. " (" .. t.needs .. " not found)")
+      skipped = skipped + 1
+    else
+      local result, errors, dir = run_imgtest(t)
+      local reffile = imgrefdir .. "/" .. t.id .. ".tlg"
+      if save then
+        write_file(reffile, result)
+      else
+        local ref = read_file(reffile)
+        if not ref then
+          table.insert(errors, "no reference, run: l3build saveimg " .. t.id)
+        elseif normalize(ref) ~= result then
+          write_file(dir .. "/" .. t.id .. ".tlg", result)
+          table.insert(errors, "differs from " .. reffile .. " (see " .. dir .. "/" .. t.id .. ".tlg)")
+        end
+      end
+      if #errors > 0 then
+        print("** FAILED: " .. t.id .. " (" .. t.opts .. " " .. t.file .. ")")
+        for _, e in ipairs(errors) do print("   - " .. e) end
+        table.insert(failed, t.id)
+      else
+        os_message((save and "Saved: " or "OK: ") .. t.id)
+        passed = passed + 1
+        rmdir(dir)
+      end
+    end
+  end
+  print(string.format("** %d passed, %d failed, %d skipped", passed, #failed, skipped))
+  if #failed > 0 then
+    print("** Failed tests: " .. table.concat(failed, " "))
+    print("** Files kept in " .. imgworkdir)
+    return 1
+  end
+  rmdir(imgworkdir)
   return 0
 end
 
--- Add "testpkg" target to l3build CLI
-if options["target"] == "testpkg" then
-  -- Check tags
-  check_readme_tags()
-  check_marked_tags()
-  check_script_tags()
-  -- Create a ./tmp dir
-  make_tmp_dir()
-  -- Copy script
-  errorlevel = cp("ltximg.pl", sourcefiledir, tmpdir)
-  if errorlevel ~= 0 then
-    error("** Error!!: Can't copy ltximg.pl from "..sourcefiledir.." to /"..tmpdir)
-    return errorlevel
-  else
-    os_message("Copying ltximg.pl from "..sourcefiledir.." to ./"..tmpdir)
-  end
-  -- Check syntax of script
-  local script = jobname(tmpdir.."/ltximg.pl")
-  script = script..".pl"
-  print("** Running: perl -cw "..script)
-  errorlevel = run(tmpdir, "perl -cw "..script)
-  if errorlevel ~= 0 then
-    error("** Error!!: perl -cw "..script)
-    return errorlevel
-  end
-  -- Copy test files
-  errorlevel = cp("*.tex", "./test", tmpdir)
-  if errorlevel ~= 0 then
-    error("** Error!!: Can't copy files from ./test to /"..tmpdir)
-    return errorlevel
-  else
-    os_message("Copying files from ./test to ./"..tmpdir)
-  end
-  -- First test
-  local file = jobname(tmpdir.."/test-pst-exa-swpl.tex")
-  print("** Running: perl "..script..".pl --latex "..file..".tex")
-  errorlevel = run(tmpdir, "perl "..script.." --latex "..file..".tex")
-  if errorlevel ~= 0 then
-    error("** Error!!: perl "..script..".pl --latex "..file..".tex")
-    return errorlevel
-  end
-  -- Second test
-  local file = jobname(tmpdir.."/test-pst-exa-tcb.tex")
-  print("** Running: perl "..script.." --gray --latex "..file..".tex")
-  errorlevel = run(tmpdir, "perl "..script.." --gray --latex "..file..".tex")
-  if errorlevel ~= 0 then
-    error("** Error!!: perl "..script.." --gray --latex "..file..".tex")
-    return errorlevel
-  end
-  -- Clean
-  cleandir(tmpdir.."/images")
-  cleandir(tmpdir)
-  lfs.rmdir(tmpdir.."/images")
-  lfs.rmdir(tmpdir)
-  os_message("Remove temporary directory ./"..tmpdir)
-  os.exit()
-end
+target_list.testimg = {
+  desc = "Run the regression tests of ltximg (./test, references in ./test/ref)",
+  help = "Accepts test ids or file names: l3build testimg pst-opacity tikz-simple-xetex",
+  func = function() return imgtests_main(false) end,
+}
+
+target_list.saveimg = {
+  desc = "Run the regression tests of ltximg and save the references",
+  help = "Accepts test ids or file names: l3build saveimg pst-opacity",
+  func = function() return imgtests_main(true) end,
+}
 
 -- Load personal data
 local ok, mydata = pcall(require, "mypersonaldata.lua")
-if not ok then
+if not ok or type(mydata) ~= "table" then
   mydata = {email="XXX", uploader="YYY"}
 end
 

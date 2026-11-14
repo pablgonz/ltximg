@@ -1,0 +1,5 @@
+ltximg regression test: norun
+command: ltximg --norun test-norun.tex
+exit: ok
+files:
+  images/test-norun-fig-all.tex

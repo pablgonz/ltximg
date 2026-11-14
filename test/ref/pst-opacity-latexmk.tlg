@@ -1,0 +1,4 @@
+ltximg regression test: pst-opacity-latexmk
+command: ltximg --latexmk test-pst-opacity.tex
+exit: error
+files:

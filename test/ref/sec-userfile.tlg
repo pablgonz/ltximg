@@ -1,0 +1,23 @@
+ltximg regression test: sec-userfile
+command: ltximg -o test-sec-userfile-out test-sec-userfile.tex
+exit: ok
+files:
+  images/test-sec-userfile-fig-1.pdf
+  images/test-sec-userfile-fig-all.tex
+  keep.dat
+  test-sec-userfile-out.pdf
+  test-sec-userfile-out.tex
+---- test-sec-userfile-out.tex ----
+\documentclass{article}
+\usepackage{tikz}
+\newwrite\userfile
+\immediate\openout\userfile=keep.dat
+\immediate\write\userfile{written by the document}
+\immediate\closeout\userfile
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+\includegraphics[scale=1]{test-sec-userfile-fig-1}
+\end{document}
+

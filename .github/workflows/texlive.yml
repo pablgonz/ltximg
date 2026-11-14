@@ -1,0 +1,75 @@
+name: Automated testing for ltximg (TL2026)
+
+on:
+  push:
+    branches:
+      - "*"
+  schedule:
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} (l3build ${{ matrix.command }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            command: testimg
+          - os: ubuntu-latest
+            command: doc
+          - os: windows-latest
+            command: testimg
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript poppler-utils groff man-db
+
+      - name: Install Ghostscript (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ghostscript --no-progress -y
+          $gs = Get-ChildItem "C:\Program Files\gs" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          "$($gs.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$($gs.FullName)\lib" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      # poppler is optional: without pdftocairo the test formats-poppler is skipped
+      - name: Install poppler (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: choco install poppler --no-progress -y
+
+      - name: Setup TeX Live 2026
+        uses: zauguin/install-texlive@v4
+        with:
+          package_file: .github/tl_packages
+          texlive_version: 2026
+
+      - name: Show versions
+        shell: bash
+        run: |
+          perl -v | sed -n 2p
+          lualatex --version | head -1
+          (gs --version || gswin64c --version) 2>/dev/null || true
+
+      - name: Run "l3build ${{ matrix.command }}"
+        run: l3build ${{ matrix.command }}
+
+      - name: Archive failed test output
+        if: ${{ failure() && matrix.command == 'testimg' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: imgtest-${{ matrix.os }}
+          path: build/imgtest
+          retention-days: 3

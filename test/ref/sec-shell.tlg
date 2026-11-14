@@ -1,0 +1,7 @@
+ltximg regression test: sec-shell
+command: ltximg test-sec-shell.tex
+exit: ok
+files:
+  images/test-sec-shell-fig-1.pdf
+  images/test-sec-shell-fig-2.pdf
+  images/test-sec-shell-fig-all.tex

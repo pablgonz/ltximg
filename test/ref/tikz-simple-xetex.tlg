@@ -1,0 +1,7 @@
+ltximg regression test: tikz-simple-xetex
+command: ltximg --xetex test-tikz-simple.tex
+exit: ok
+files:
+  images/test-tikz-simple-fig-1.pdf
+  images/test-tikz-simple-fig-2.pdf
+  images/test-tikz-simple-fig-all.tex

@@ -1,0 +1,9 @@
+ltximg regression test: tikz-simple-dvips
+command: ltximg --dvips -e test-tikz-simple.tex
+exit: ok
+files:
+  images/test-tikz-simple-fig-1.eps
+  images/test-tikz-simple-fig-1.pdf
+  images/test-tikz-simple-fig-2.eps
+  images/test-tikz-simple-fig-2.pdf
+  images/test-tikz-simple-fig-all.tex

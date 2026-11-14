@@ -1,0 +1,4 @@
+ltximg regression test: pst-docmeta-pdflatex
+command: ltximg test-pst-docmeta.tex
+exit: error
+files:

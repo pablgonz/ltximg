@@ -1,0 +1,6 @@
+ltximg regression test: pst-docmeta-luatex
+command: ltximg --luatex test-pst-docmeta.tex
+exit: ok
+files:
+  images/test-pst-docmeta-fig-1.pdf
+  images/test-pst-docmeta-fig-all.tex

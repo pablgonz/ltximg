@@ -1,0 +1,4 @@
+ltximg regression test: sec-prefix
+command: ltximg test-sec-prefix.tex
+exit: error
+files:

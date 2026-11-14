@@ -1,0 +1,7 @@
+ltximg regression test: pst-opacity-dvips
+command: ltximg --dvips -e test-pst-opacity.tex
+exit: ok
+files:
+  images/test-pst-opacity-fig-1.eps
+  images/test-pst-opacity-fig-1.pdf
+  images/test-pst-opacity-fig-all.tex

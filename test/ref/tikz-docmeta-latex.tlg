@@ -1,0 +1,7 @@
+ltximg regression test: tikz-docmeta-latex
+command: ltximg --latex test-tikz-docmeta.tex
+exit: ok
+files:
+  images/test-tikz-docmeta-fig-1.pdf
+  images/test-tikz-docmeta-fig-2.pdf
+  images/test-tikz-docmeta-fig-all.tex

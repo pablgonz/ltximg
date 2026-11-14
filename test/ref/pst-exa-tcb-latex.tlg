@@ -1,0 +1,43 @@
+ltximg regression test: pst-exa-tcb-latex
+command: ltximg --latex -o test-pst-exa-tcb-out test-pst-exa-tcb.tex
+exit: ok
+files:
+  images/test-pst-exa-tcb-fig-1.pdf
+  images/test-pst-exa-tcb-fig-2.pdf
+  images/test-pst-exa-tcb-fig-all.tex
+  images/test-pst-exa-tcb-fig-exa-1.pdf
+  images/test-pst-exa-tcb-fig-exa-all.tex
+  test-pst-exa-tcb-out.pdf
+  test-pst-exa-tcb-out.tex
+---- test-pst-exa-tcb-out.tex ----
+% arara: latex
+% arara: dvips
+% arara: ps2pdf: { options : [ -dALLOWPSTRANSPARENCY ] }
+% arara: clean: { extensions : [ aux, log, out, ps, dvi,listing] }
+\documentclass{article}
+\usepackage{pstricks-add}
+\usepackage[tcb,pdf]{pst-exa}
+\graphicspath{{hola/}{images/}}
+% algunas lineas comentadas
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+
+\verb|\begin{PSTexample}|
+\pstVerb{ 1234321 srand }
+\includegraphics[scale=1]{test-pst-exa-tcb-fig-1}
+
+\pstVerb{ 1234321 srand }
+\includegraphics[scale=1]{test-pst-exa-tcb-fig-2}
+
+
+\begin{PSTexample}[pos=t,numbers=fancy,title=First example][graphic={scale=1}{images/test-pst-exa-tcb-fig-exa-1}]
+\pstVerb{ 1234321 srand }
+\begin{pspicture}[showgrid](-2,-2)(2,2)
+\psframe*[linecolor=blue,opacity=!Rand](2,2)
+\psframe*[linecolor=red,opacity=!Rand](-1,-1)(1,1)
+\psframe*[linecolor=green,opacity=!Rand](-2,-2)(0,0)
+\end{pspicture}
+\end{PSTexample}
+\end{document}
+

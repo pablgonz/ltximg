@@ -1,0 +1,4 @@
+ltximg regression test: dvips-noeps
+command: ltximg --dvips test-tikz-simple.tex
+exit: error
+files:

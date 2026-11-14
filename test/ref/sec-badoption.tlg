@@ -1,0 +1,4 @@
+ltximg regression test: sec-badoption
+command: ltximg --nosuchoption test-tikz-simple.tex
+exit: error
+files:

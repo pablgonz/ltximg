@@ -1,0 +1,7 @@
+ltximg regression test: sec-filename
+command: ltximg x;touch PWNED;y.tex
+exit: ok
+files:
+  images/x;touch PWNED;y-fig-1.pdf
+  images/x;touch PWNED;y-fig-2.pdf
+  images/x;touch PWNED;y-fig-all.tex

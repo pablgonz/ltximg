@@ -1,0 +1,45 @@
+ltximg regression test: most-std-luatex
+command: ltximg --luatex -o test-most-std-out test-most-std.tex
+exit: ok
+files:
+  images/test-most-std-fig-1.pdf
+  images/test-most-std-fig-2.pdf
+  images/test-most-std-fig-all.tex
+  test-most-std-out.pdf
+  test-most-std-out.tex
+---- test-most-std-out.tex ----
+% arara: latex
+% arara: dvips
+% arara: ps2pdf: { options : [ -dALLOWPSTRANSPARENCY ] }
+% arara: clean: { extensions : [ aux, log, out, ps, dvi,listing] }
+\documentclass{article}
+\usepackage{pstricks-add} % mmm
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+
+
+Probando el paquete \verb|pstricks-add| junto al entorno \verb|pspicture|
+
+\includegraphics[scale=1]{test-most-std-fig-1}
+
+verbatim
+\begin{verbatim}
+\begin{pspicture}(4,6)
+\psset{unit=2cm}
+\pslineByHand[linecolor=red](0,0)(0,2)(2,2)
+(2,0)(0,0)(2,2)(1,3)(0,2)(2,0)
+\end{pspicture}
+\end{verbatim}
+
+\pstVerb{ 1234321 srand }
+\includegraphics[scale=1]{test-most-std-fig-2}
+
+No tocar \verb|\begin{preview}| junto a \verb|\end{preview}| y no reemplazar
+van algunas linea
+siguen mas lineas
+fin documento
+\end{document}
+

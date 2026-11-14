@@ -1,0 +1,6 @@
+ltximg regression test: pst-opacity-latex
+command: ltximg --latex test-pst-opacity.tex
+exit: ok
+files:
+  images/test-pst-opacity-fig-1.pdf
+  images/test-pst-opacity-fig-all.tex

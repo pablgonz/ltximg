@@ -1,0 +1,95 @@
+ltximg regression test: TIKZ-shell
+command: ltximg --xetex --shell -o test-TIKZ-out test-TIKZ.tex
+exit: ok
+files:
+  _minted/ (minted cache)
+  images/temp.tex
+  images/temp2.tex
+  images/test-TIKZ-fig-1.pdf
+  images/test-TIKZ-fig-2.pdf
+  images/test-TIKZ-fig-all.tex
+  test-TIKZ-out.pdf
+  test-TIKZ-out.tex
+---- test-TIKZ-out.tex ----
+% arara: xelatex: { shell: yes, options: [-recorder] }
+% arara: clean: { extensions : [ log ] }
+% !arara: clean: { extensions : [ aux, log, out, ps, dvi,listing] }
+\documentclass{article}
+\begin{filecontents*}{images/temp.tex}
+graphicx
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\begin{tikzpicture}
+\end{filecontents*}
+\usepackage{tikz} % {graphicx}
+\usepackage{minted} % \tikzpicture
+% \end{tikzpicture}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+
+\begin{filecontents*}{images/temp2.tex}
+Hola
+\end{filecontents*}
+
+
+% \usepackage{graphicx}
+                                                     %\begin{tikzpicture}
+A test whit %\begin{tikzpicture} A test
+\begin{minted}{python}
+import numpy as np
+
+def incmatrix(genl1,genl2):
+    m = len(genl1)
+    n = len(genl2)
+    M = None #to become the incidence matrix
+    VT = np.zeros((n*m,1), int)  #dummy variable
+
+    #compute the bitwise xor matrix
+    M1 = bitxormatrix(genl1)
+    M2 = np.triu(bitxormatrix(genl2),1)
+
+    for i in range(m-1):
+        for j in range(i+1, m):
+            [r,c] = np.where(M2 == M1[i,j])
+            for k in range(len(r)):
+                VT[(i)*n + r[k]] = 1;
+                VT[(i)*n + c[k]] = 1;
+                VT[(j)*n + r[k]] = 1;
+                VT[(j)*n + c[k]] = 1;
+
+                if M is None:
+                    M = np.copy(VT)
+                else:
+                    M = np.concatenate((M, VT), 1)
+
+                VT = np.zeros((n*m,1), int)
+
+    return M
+\end{minted}
+
+Probando el paquete \verb|tikz| junto al entorno \verb|\begin{tikzpicture}| % \begin{tikzpicture}
+
+% Fig 1
+\includegraphics[scale=1]{test-TIKZ-fig-1}
+
+
+verbatim
+\begin{verbatim}
+% \begin{tikzpicture}
+\begin{tikzpicture}
+\draw (0,0) -- (1,0);
+\draw (0,0) -- (0,1);
+\end{tikzpicture}
+\end{verbatim}
+
+% Fig 2
+\includegraphics[scale=1]{test-TIKZ-fig-2}
+
+No tocar \verb|\begin{preview}| junto a \verb|\end{preview}| y no reemplazar
+van algunas linea
+siguen mas lineas
+fin documento
+\end{document}
+

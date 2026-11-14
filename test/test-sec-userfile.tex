@@ -1,0 +1,9 @@
+\documentclass{article}
+\usepackage{tikz}
+\newwrite\userfile
+\immediate\openout\userfile=keep.dat
+\immediate\write\userfile{written by the document}
+\immediate\closeout\userfile
+\begin{document}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+\end{document}

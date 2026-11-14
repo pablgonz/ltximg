@@ -1,0 +1,13 @@
+ltximg regression test: formats-poppler
+command: ltximg --latex -e -s -P test-tikz-simple.tex
+exit: ok
+files:
+  images/test-tikz-simple-fig-1.eps
+  images/test-tikz-simple-fig-1.pdf
+  images/test-tikz-simple-fig-1.ppm
+  images/test-tikz-simple-fig-1.svg
+  images/test-tikz-simple-fig-2.eps
+  images/test-tikz-simple-fig-2.pdf
+  images/test-tikz-simple-fig-2.ppm
+  images/test-tikz-simple-fig-2.svg
+  images/test-tikz-simple-fig-all.tex

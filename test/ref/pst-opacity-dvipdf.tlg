@@ -1,0 +1,6 @@
+ltximg regression test: pst-opacity-dvipdf
+command: ltximg --dvipdf test-pst-opacity.tex
+exit: ok
+files:
+  images/test-pst-opacity-fig-1.pdf
+  images/test-pst-opacity-fig-all.tex
