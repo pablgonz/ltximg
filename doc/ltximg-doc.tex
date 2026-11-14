@@ -142,7 +142,7 @@
   pdfsubject         = {Documentation for version \fileversion},%
   pdfcopyright       = {\textcopyright 2013 - 2024 by Pablo González Luengo},
   pdfcontacturl      = {https://github.com/pablgonz/ltximg},
-  pdfkeywords        = {extract, conversion, images, TikZ, PStricks, standalone files},
+  pdfkeywords        = {extract, conversion, images, TikZ, PSTricks, standalone files},
   pdfstartview       = {FitH},%
   bookmarksopenlevel = 2,%
 }
@@ -713,7 +713,7 @@
     {\fetamontotf\addfontfeature{LetterSpace=12.0} to image format}\\%
     \Large
     v\fileversion{} --- \filedate\thanks{%
-    This file describes a documentation for version \fileversion, last revised \filedate.}\\[25pt]%
+    This file documents version \fileversion, last revised \filedate.}\\[25pt]%
     \author{%
     \large%
     \raisebox{-1pt}{\textcopyright}{}2013--2026 by Pablo González L%
@@ -730,10 +730,10 @@
 \begin{abstract}
 \ltximg{} is a \prgname{perl} \emph{script} that automates the process of
 extracting and converting environments provided by \pkgname{TikZ}, %
-\pkgname{PStricks} and other packages from \meta[cf=optcolor]{input file} to image
+\pkgname{PSTricks} and other packages from the \meta[cf=optcolor]{input file} to image
 formats and standalone files using \prgname{ghostscript} and %
-\prgname{poppler-utils}. Generates a file with only extracted environments
-and another with all extracted environments converted to \ics{includegraphics}.
+\prgname{poppler-utils}. It generates a file with only the extracted environments
+and another one with all the extracted environments converted to \ics{includegraphics}.
 \end{abstract}
 
 \tableofcontents
@@ -755,29 +755,29 @@ for more details.
 
 The original idea was to extend the functionality of the \scriptname{pst2pdf}\cite{pst2pdf}
 script to work with \env{tikzpicture} and other environments. The \pkgname{TikZ}\cite{tikz} package
-allows to \emph{externalize} the environments, but, the idea was to be able to extend this
-to \emph{any type} of environment covering three central points:
+allows you to \emph{externalize} the environments, but the idea was to extend this
+to \emph{any type} of environment, covering three central points:
 
 \begin{enumerate}[font=\small,noitemsep,leftmargin=*,nosep]
 
-\item Generate a separate image files for environments.
+\item Generate separate image files for the environments.
 
-\item Generate a standalone files with only the extracted environments.
+\item Generate standalone files with only the extracted environments.
 
-\item Generate a file replacing the environments by \ics{includegraphics}.
+\item Generate a file replacing the environments with \ics{includegraphics}.
 
 \end{enumerate}
 
 From the side of \hologo{TeX} there are some packages that cover
 several of these points such as the \pkgname{preview}\cite{preview},
 \pkgname{xcomment}\cite{xcomment}, \pkgname{extract}\cite{extract} and
-\pkgname{cachepic}\cite{cachepic} packages among others, but none
-covered all points.
+\pkgname{cachepic}\cite{cachepic} packages, among others, but none of them
+covered all the points.
 
-In the network there are some solutions in \texttt{bash} that were able
-to extract and convert environments, but in general they presented
-problems when the document contained \emph{\enquote{verbatim style}}
-code or were only available for \OSsystem{Linux}.
+On the internet there are some solutions written in \texttt{bash} that are able
+to extract and convert environments, but in general they have
+problems when the document contains \emph{\enquote{verbatim style}}
+code, or they are only available for \OSsystem{Linux}.
 
 \thispagestyle{plain}
 
@@ -785,51 +785,51 @@ code or were only available for \OSsystem{Linux}.
 
 \pagestyle{myheader}
 
-Analysed the situation the best thing was to create a new
-\emph{\enquote{script}} that was able to cover the three points and was
-multi platform, the union of all these ideas is born \ltximg.
+After analysing the situation, the best option was to create a new
+\emph{\enquote{script}} that covered the three points and was
+multi-platform. \ltximg{} was born from the union of all these ideas.
 
-This script would not be possible without the great work of Herbert Voß
+This script would not be possible without the great work of Herbert Voß,
 author of \scriptname{pst2pdf}\footnote{\url{https://ctan.org/pkg/pst2pdf}}
-and Heiko Oberdiek author of \scriptname{pdfcrop}\footnote{\url{https://ctan.org/pkg/pdfcrop}}.
+and Heiko Oberdiek, author of \scriptname{pdfcrop}\footnote{\url{https://ctan.org/pkg/pdfcrop}}.
 Several parts of the code have been taken and adapted from both scripts.
 
 \section{Requirements for operation}
 \label{sec:requirements}
 
-For the complete operation of \ltximg{} you need to have a modern %
-\hologo{TeX} distribution such as \hologo{TeX} Live or \hologo{MiKTeX}, have
-a version equal to or greater than \liningnums{5.28} of \prgname{perl}, a
-version equal to or greater than \liningnums{9.52} of \prgname{ghostscript}, a
-version equal to or greater than \liningnums{1.40} of \scriptname{pdfcrop}
-and have a version equal to or greater than \liningnums{0.52} of %
+For \ltximg{} to work fully you need a modern %
+\hologo{TeX} distribution such as \hologo{TeX} Live or \hologo{MiKTeX},
+version \liningnums{5.28} or later of \prgname{perl},
+version \liningnums{9.52} or later of \prgname{ghostscript},
+version \liningnums{1.40} or later of \scriptname{pdfcrop}
+and version \liningnums{0.52} or later of %
 \prgname{poppler-utils}. \hologo{MiKTeX} and \prgname{cygwin} users
 must install the appropriate software for full operation.
 
-\ltximg{} auto detects the \prgname{ghostscript}, but not \prgname{poppler-utils}.
+\ltximg{} automatically detects \prgname{ghostscript}, but not \prgname{poppler-utils}.
 You should keep this in mind if you are using the script directly and not
 the version provided in your \hologo{TeX} distribution.
 
 The script has been tested on \OSsystem{Windows} 10, \prgname{cygwin}
 3.1.6, \prgname{Git for Windows} 2.30 and \OSsystem{Linux} (fedora 34)
 using \prgname{ghostscript} 9.53.3, \prgname{poppler-utils} 0.90,
-\prgname{perl} 5.32 and the standard classes offers by \hologo{LaTeX}:
+\prgname{perl} 5.32 and the standard classes provided by \hologo{LaTeX}:
 \myclass{book}, \myclass{report}, \myclass{article} and
 \myclass{letter}. The \pkgname{preview}\cite{preview} and
 \pkgname{pst-pdf}\cite{pst-pdf} packages are required to process the
-\meta{input file} and if an \meta{output file} is generated, the
+\meta{input file} and, if an \meta{output file} is generated, the
 \pkgname{graphicx}\cite{graphicx} and \pkgname{grfext}\cite{grfext}
-packages will be needed.
+packages are also needed.
 
 
 \subsection{Modules required}
 
-\ltximg{} uses only packages from the core of the \prgname{perl}, the
-distribution encapsulated in \hologo{TeX} Live 2020 for
-\OSsystem{Windows} does not have the module
-\module{Win32::Console::ANSI}, this does not affect the operation of
-the script, but it does affect the presentation of the messages when
-invoked from \emph{standard} \prgname{cmd}, it is recommended to use a
+\ltximg{} only uses core \prgname{perl} modules. The \prgname{perl}
+distribution included in \hologo{TeX} Live for
+\OSsystem{Windows} does not have the
+\module{Win32::Console::ANSI} module. This does not affect how
+the script works, but it does affect how messages are displayed when it is
+run from the \emph{standard} \prgname{cmd}, so it is recommended to use a
 more modern (and comfortable) application such as \prgname{Windows
 Terminal}.
 
@@ -840,7 +840,6 @@ Terminal}.
   \item \module{File::Spec::Functions}
   \item \module{File::Basename}
   \item \module{Archive::Tar}
-  \item \module{Data::Dumper}
   \item \module{FileHandle}
   \item \module{IO::Compress::Zip}
   \item \module{File::Path}
@@ -867,47 +866,47 @@ Terminal}.
 \label{sec:howtowork}
 
 It is important to have a general idea of how the
-\emph{\enquote{extraction and conversion}} process works and the
-requirements that must be fulfilled so that everything works correctly,
-for this we must be clear about some concepts related to how to work
+\emph{\enquote{extraction and conversion}} process works and of the
+requirements that must be met for everything to work correctly.
+For this, some concepts must be clear: how to work
 with the \meta[cf=optcolor]{input file}, the \meta{verbatim content}
 and the \meta{steps process}.
 
 \subsection{The input file}
 \label{sec:inputfile}
 
-The \meta[cf=optcolor]{input file} must comply with \emph{certain
-characteristics} in order to be processed, the content at the beginning
-and at the end of the \meta{input file} is treated in a special way,
-before \lstinline|\documentclass| and after \lstinline|\end{document}|
-can go any type of content, internally the script will
-\emph{\enquote{split}} the \meta[cf=optcolor]{input file} at this
+The \meta[cf=optcolor]{input file} must have \emph{certain
+characteristics} in order to be processed. The content at the beginning
+and at the end of the \meta{input file} is treated in a special way:
+any type of content can go before \lstinline|\documentclass| and after \lstinline|\end{document}|,
+and internally the script will
+\emph{\enquote{split}} the \meta[cf=optcolor]{input file} at these
 points.
 
 If the \meta[cf=optcolor]{input file} contains files using
 \ics{input}\marg[type=tt]{file} or \ics{include}\marg[type=tt]{file}
-these will not be processed, from the side of the \emph{script} they
-only represent lines within the file, if you want
-them to be processed it is better to use the \scriptname{latexpand}\footnote{\url{https://www.ctan.org/pkg/latexpand}}
+these will not be processed: for the \emph{script} they
+are only lines within the file. If you want
+them to be processed, it is better to use \scriptname{latexpand}\footnote{\url{https://www.ctan.org/pkg/latexpand}}
 first and then process the file.
 
 Like \ics{input}\marg[type=tt]{file} or \ics{include}\marg[type=tt]{file}, blank lines, vertical spaces and tab
-characters are treated literally, for the \emph{script} the \meta[cf=optcolor]{input file}
-is just a set of characters, as if it was a simple text file. It is
-advisable to format the source code \meta[cf=optcolor]{input file} using utilities such
+characters are treated literally: for the \emph{script} the \meta[cf=optcolor]{input file}
+is just a set of characters, as if it were a plain text file. It is
+advisable to format the source code of the \meta[cf=optcolor]{input file} using utilities such
 as \prgname{chktex}\footnote{\url{https://www.ctan.org/pkg/chktex}} and
 \scriptname{latexindent}\footnote{\url{https://www.ctan.org/pkg/latexindent}}, especially if you want to
 extract the source code of the environments.
 
 Both \ics{thispagestyle}\marg[type=tt]{style} and \ics{pagestyle}\marg[type=tt]{style}
-are treated in a special way by the script, if they do not appear in the
-preamble then  \ics{pagestyle}\marg[type=tt]{empty} will be added and if they are present
-and \marg[type=tt]{style} is different from \marg[type=tt]{empty} this
+are treated in a special way by the script: if they do not appear in the
+preamble, \ics{pagestyle}\marg[type=tt]{empty} will be added, and if they are present
+and \marg[type=tt]{style} is different from \marg[type=tt]{empty}, it
 will be replaced by \marg[type=tt]{empty}.
 
-This is necessary for the image creation process, it does not affect the \meta{output file}, but
-it does affect the \emph{standalone} files. For the script the process of dividing the \meta{input file} into four
-parts and then processing them:
+This is necessary for the image creation process. It does not affect the \meta{output file}, but
+it does affect the \emph{standalone} files. The script divides the \meta{input file} into four
+parts and then processes them:
 
 \begin{examplecode}[numbers=left,frame=single]
 % Part One: Everything before \documentclass
@@ -919,10 +918,10 @@ parts and then processing them:
 % Part Four: Everything after \end{document}
 \end{examplecode}
 
-If for some reason you have an environment \LWenv{filecontents} before
+If for some reason you have a \LWenv{filecontents} environment before
 \lstinline|\documentclass| or in the preamble of the \meta{input file}
 that contains a \emph{sub-document} or \emph{environment} you want to
-extract, the script will ignore them. Similarly, the content after
+extract, the script will ignore it. Similarly, the content after
 \lstinline|\end{document}| is ignored in the extraction process.
 
 \subsection{Verbatim contents}
@@ -930,7 +929,7 @@ extract, the script will ignore them. Similarly, the content after
 
 One of the greatest capabilities of this script is to
 \emph{\enquote{skip}} the complications that \meta{verbatim content}
-produces with the extraction of environments using tools outside the
+causes when environments are extracted using tools outside the
 \enquote{\hologo{TeX} world}\footnote{Only \hologo{TeX} can understand
 \hologo{TeX}, all other languages and programs are just lines in a
 file.}. In order to \emph{\enquote{skip}} the complications, the
@@ -945,15 +944,15 @@ file.}. In order to \emph{\enquote{skip}} the complications, the
 \subsection*{Verbatim in line}
 \label{sec:verbatim:inline}
 
-The small pieces of code written using a \emph{\enquote{verbatim macro}}
+Small pieces of code written using a \emph{\enquote{verbatim macro}}
 are considered \meta{verbatim in line}, such as \lstinline+\verb|+\meta{code}\lstinline+|+
 or \lstinline+\verb*|+\meta{code}\lstinline+|+ or \lstinline+\macro+\marg[type=tt]{code} or
 \lstinline+\macro+\oarg[type=tt]{opts}\marg[type=tt]{code}.
 
-Most \emph{\enquote{verbatim macro}} provide by packages \pkgname{minted}\cite{minted}, %
+Most of the \emph{\enquote{verbatim macros}} provided by the packages \pkgname{minted}\cite{minted}, %
 \pkgname{fancyvrb}\cite{fancyvrb} and \pkgname{listings}\cite{listings} have been tested and are fully
-supported. They are automatically detected the \emph{verbatim macro} (including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) generates by
-\ics{newmint} and \ics{newmintinline} and the following list:
+supported. The \emph{verbatim macros} (including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) generated by
+\ics{newmint} and \ics{newmintinline} and the following ones are detected automatically:
 
 \setlength{\multicolsep}{2ex}
 \begin{multicols}{3}
@@ -973,17 +972,17 @@ supported. They are automatically detected the \emph{verbatim macro} (including 
 \end{itemize}
 \end{multicols}
 
-Some packages define abbreviated versions for \emph{\enquote{verbatim macro}} as %
+Some packages define abbreviated versions of \emph{\enquote{verbatim macros}}, such as %
 \ics{DefineShortVerb}, \ics{lstMakeShortInline} and %
-\ics{MakeSpecialShortVerb}, will be detected automatically if are declared
-explicitly in \meta[cf=optcolor]{input file}.
+\ics{MakeSpecialShortVerb}; they will be detected automatically if they are declared
+explicitly in the \meta[cf=optcolor]{input file}.
 
-The following consideration should be kept in mind for some packages that
+Keep the following in mind for packages that
 use abbreviations for verbatim macros, such as \pkgname{shortvrb}\cite{doc} or %
-\pkgname{doc}\cite{doc} for example in which there is no explicit \lstinline+\macro+ in the
-document by means of which the abbreviated form can be detected, for
-automatic detection need to find \ics{DefineShortVerb} explicitly to process
-it correctly. The solution is quite simple, just add in \meta[cf=optcolor]{input file}:
+\pkgname{doc}\cite{doc}, where there is no explicit \lstinline+\macro+ in the
+document from which the abbreviated form can be detected: for
+automatic detection, the script needs to find \ics{DefineShortVerb} explicitly to process
+it correctly. The solution is quite simple, just add to the \meta[cf=optcolor]{input file}:
 
 \begin{examplecode}
 \UndefineShortVerb{\|}
@@ -991,16 +990,16 @@ it correctly. The solution is quite simple, just add in \meta[cf=optcolor]{input
 \end{examplecode}
 
 depending on the package you are using. If your \emph{\enquote{verbatim macro}}
-is not supported by default or can not detect, use the options
+is not supported by default or cannot be detected, use the options
 described in \ref{sec:optline} and \ref{sec:optfile}.
 
 \subsection*{Verbatim standard}
 \label{sec:verbatim:std}
 
-These are the \emph{\enquote{classic}} environments for \emph{\enquote{writing code}} are considered %
-\meta{verbatim standard}, such as \LVenv{verbatim} and \LVenv{lstlisting}
-environments. The following list (including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
-is considered as \meta{verbatim standard} environments:
+The \emph{\enquote{classic}} environments for \emph{\enquote{writing code}} are considered %
+\meta{verbatim standard}, such as the \LVenv{verbatim} and \LVenv{lstlisting}
+environments. The following environments (including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
+are considered \meta{verbatim standard}:
 
 \setlength{\multicolsep}{2ex}
 \begin{multicols}{4}
@@ -1043,9 +1042,9 @@ is considered as \meta{verbatim standard} environments:
 \end{itemize}
 \end{multicols}
 
-They are automatically detected \meta{verbatim standard} environments
-(including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
-generates by commands:
+The \meta{verbatim standard} environments
+(including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
+generated by the following commands are detected automatically:
 
 \setlength{\multicolsep}{2ex}
 \begin{multicols}{2}
@@ -1067,17 +1066,17 @@ generates by commands:
 \end{multicols}
 
 If any of the \meta{verbatim standard} environments is not supported by
-default or can not detected, you can use the options described in \ref%
+default or cannot be detected, you can use the options described in \ref%
 {sec:optline} and \ref{sec:optfile}.
 
 \subsection*{Verbatim write}
 \label{sec:verbatim:write}
 
 Some environments have the ability to write \emph{\enquote{external files}}
-or \emph{\enquote{store content}} in memory, these environments are
-considered \meta{verbatim write}, such as \LWenv{scontents}, \LWenv{filecontents}
-or \LWenv{VerbatimOut} environments. The following list is considered (including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) as %
-\meta{verbatim write} environments:
+or \emph{\enquote{store content}} in memory. These environments are
+considered \meta{verbatim write}, such as the \LWenv{scontents}, \LWenv{filecontents}
+or \LWenv{VerbatimOut} environments. The following environments (including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) are considered %
+\meta{verbatim write}:
 
 \setlength{\multicolsep}{2ex}
 \begin{multicols}{4}
@@ -1096,14 +1095,13 @@ or \LWenv{VerbatimOut} environments. The following list is considered (including
 \item \LWenv{filecontentsdefmacro}
 \item \LWenv{filecontentsdefstarred}
 \item \LWenv{filecontentsgdef}
-\item \LWenv{filecontentsdefmacro}
 \item \LWenv{filecontentsgdefmacro}
 \end{itemize}
 \end{multicols}
 
-They are automatically detected \meta{verbatim write}
-(including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) environments generates
-by commands:
+The \meta{verbatim write} environments
+(including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument) generated
+by the following commands are detected automatically:
 
 \begin{itemize}[font=\sffamily\small, first=\small, noitemsep,leftmargin=*]
 \item \ics{renewtcbexternalizetcolorbox}
@@ -1114,19 +1112,19 @@ by commands:
 \end{itemize}
 
 If any of the \meta{verbatim write} environments is not supported by default
-or can not detected, you can use the options described in \ref{sec:optline}
+or cannot be detected, you can use the options described in \ref{sec:optline}
 and \ref{sec:optfile}.
 
 \subsection{Steps process}
 \label{sec:steps:process}
 
-For creation of the image formats, extraction of source code of environments and creation of an
-\meta[cf=optcolor]{output file}, \ltximg{} need a various steps. Let's assume that the %
-\meta[cf=optcolor]{input file} is \sysfile{test.tex}, \meta[cf=optcolor]{output file} is %
-\sysfile{test-out.tex}, the working directory are \enquote{\sysdir{./}}, the
-directory for images are \sysdir{./images}, the temporary
+To create the image formats, extract the source code of the environments and create an
+\meta[cf=optcolor]{output file}, \ltximg{} needs several steps. Let's assume that the %
+\meta[cf=optcolor]{input file} is \sysfile{test.tex}, the \meta[cf=optcolor]{output file} is %
+\sysfile{test-out.tex}, the working directory is \enquote{\sysdir{./}}, the
+directory for images is \sysdir{./images}, the temporary
 directory is \sysdir{/tmp} and we want to generate images in \iext{pdf}
-format and \meta{standalone} files for all environments extracted.
+format and \meta{standalone} files for all the extracted environments.
 
 We will use the following code as \sysfile{test.tex}:
 
@@ -1157,34 +1155,34 @@ Some lines that will be ignored by the script
 
 \subsection*{Validating Options}
 
-The first step is read and validated \oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options} from the command
-line and \sysfile{test.tex}, verifying that \sysfile{test.tex} contains \emph{some} environment to extract,
-check the name and extension of \sysfile{test-out.tex}, check the directory \sysdir{./images} if it doesn't exist create it
+The first step is to read and validate the \oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options} from the command
+line and from \sysfile{test.tex}, verify that \sysfile{test.tex} contains \emph{some} environment to extract,
+check the name and extension of \sysfile{test-out.tex}, check the directory \sysdir{./images} (and create it if it doesn't exist)
 and create a temporary directory \sysdir{/tmp/hG45uVklv9}.
 
 The entire \sysfile{test.tex} file is loaded into memory and \emph{\enquote{split}} to start the extraction process.
 
 \subsection*{Comment and ignore}
 In the second step, once the file \sysfile{test.tex} is loaded and divided in memory,
-proceeds (in general terms) as follows:
+the script proceeds (in general terms) as follows:
 
 \begin{quotation}
-Search the words \lstinline|\begin{| and \lstinline|\end{| in verbatim standard, verbatim write, verbatim in line and
-commented lines, if it finds them, converts to \lstinline|\BEGIN{| and \lstinline|\END{|, then places all code to
-extract inside the \lstinline|\begin{preview}| \ldots \lstinline|\end{preview}|.
+Search for the words \lstinline|\begin{| and \lstinline|\end{| in verbatim standard, verbatim write, verbatim in line and
+commented lines; if it finds them, it converts them to \lstinline|\BEGIN{| and \lstinline|\END{|, and then places all the code to
+extract inside \lstinline|\begin{preview}| \ldots \lstinline|\end{preview}|.
 \end{quotation}
 
 At this point \emph{\enquote{all}} the code you want to extract is inside \lstinline|\begin{preview}|\ldots\lstinline|\end{preview}|.
 
 \subsection*{Creating files and extracting}
 
-In the third step, the script generate \meta{standalone} files: \sysfile{test-fig-1.tex},
-\sysfile{test-fig-2.tex}, \dots{} and saved in \sysdir{./images} then proceed in two ways
+In the third step, the script generates the \meta{standalone} files \sysfile{test-fig-1.tex},
+\sysfile{test-fig-2.tex}, \dots{} and saves them in \sysdir{./images}. Then it proceeds in one of two ways,
 according to the \oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options}
-passed to generate a temporary file with a random number (1981 for example):
+passed, to generate a temporary file with a random number (1981 for example):
 
 \begin{enumerate}[leftmargin=*]
-\item If script is call \emph{without} \cmdopt{noprew} options, the following lines
+\item If the script is called \emph{without} the \cmdopt{noprew} option, the following lines
 will be added at the beginning of the \sysfile{test.tex} (in memory):
 
 \begin{examplecode}
@@ -1196,13 +1194,13 @@ will be added at the beginning of the \sysfile{test.tex} (in memory):
 % rest of input file
 \end{examplecode}
 
-The different parts of the file read in memory are joined and save in a temporary
+The different parts of the file read into memory are joined and saved in a temporary
 file \sysfile{test-fig-1981.tex} in \enquote{\sysdir{./}}. This file will contain all the environments
 for extraction between \lstinline|\begin{preview}|\ldots\lstinline|\end{preview}| along with the rest of the document.
 If the document contains images, these must be in the formats supported by the \emph{engine} selected to process the \meta{input file}.
 
-\item If script is call \emph{with} \cmdopt{noprew} options, the \lstinline|\begin{preview}|\ldots\lstinline|\end{preview}|
-lines are only used as delimiters for extracting the content \emph{without} using the package \pkgname{preview}, the following lines
+\item If the script is called \emph{with} the \cmdopt{noprew} option, the \lstinline|\begin{preview}|\ldots\lstinline|\end{preview}|
+lines are only used as delimiters for extracting the content \emph{without} using the \pkgname{preview} package, and the following lines
 will be added at the beginning of the \sysfile{test.tex} (in memory):
 
 \begin{examplecode}
@@ -1212,7 +1210,7 @@ will be added at the beginning of the \sysfile{test.tex} (in memory):
 % only environments extracted
 \end{examplecode}
 
-Then it is joined with all extracted environments separated by \ics{newpage} and saved
+Then it is joined with all the extracted environments, separated by \ics{newpage}, and saved
 in a temporary file \sysfile{test-fig-1981.tex} in \enquote{\sysdir{./}}.
 
 \end{enumerate}
@@ -1222,32 +1220,32 @@ is renamed to \sysfile{test-fig-all.tex} and moved to \sysdir{./images}.
 
 \subsection*{Generate image formats}
 
-In the fourth step, the script generating the file \sysfile{test-fig-1981.pdf}
-with all code extracted and croping, running:
+In the fourth step, the script generates the file \sysfile{test-fig-1981.pdf}
+with all the extracted code and crops it, running:
 
 \begin{examplecmd}
 [user@machine ~:]§ `\small\meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler}` -no-shell-escape -interaction=nonstopmode -recorder test-fig-1981.tex
 [user@machine ~:]§ pdfcrop --margins `\small\textcolor{gray}{0}` test-fig-1981.pdf test-fig-1981.pdf
 \end{examplecmd}
 
-Now move \sysfile{test-fig-1981.pdf} to \sysdir{/tmp/hG45uVklv9} and rename to \sysfile{test-fig-all.pdf},
-generate image files \sysfile{test-fig-1.pdf} and \sysfile{test-fig-2.pdf} and copy to \sysdir{./images}, if the
-image files exist, they will be rewritten each time you run the script. The file \sysfile{test-fig-1981.tex} is
-moved to the \sysdir{./images} and rename to \sysfile{test-fig-all.tex}.
+Then \sysfile{test-fig-1981.pdf} is moved to \sysdir{/tmp/hG45uVklv9} and renamed to \sysfile{test-fig-all.pdf},
+and the image files \sysfile{test-fig-1.pdf} and \sysfile{test-fig-2.pdf} are generated and copied to \sysdir{./images}. If the
+image files already exist, they will be overwritten each time you run the script. The file \sysfile{test-fig-1981.tex} is
+moved to \sysdir{./images} and renamed to \sysfile{test-fig-all.tex}.
 
-Note the options passed to \meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler}
-always use \prgopt*{no-shell-escape} and \prgopt*{recorder} to generate the
-\fext{fls} file which is used to delete temporary files and directories
+Note that the options passed to the \meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler}
+always include \prgopt*{no-shell-escape} and \prgopt*{recorder}, to generate the
+\fext{fls} file that is used to delete temporary files and directories
 after the process is completed. The \cmdopt{shell} option activates
 \prgopt*{shell-escape} or \prgopt*{enable-write18} in \hologo{MiKTeX}
 for compatibility with packages such as \pkgname{minted} or others.
 
 \subsection*{Create output file}
 
-In the fifth step, the script apply the option \cmdopt{clean}, remove all content between \lstinline|%<*remove> ... %</remove>|
-and try to detect whether the \pkgname{graphicx} package and the \ics{graphicspath} command are in the preamble of the \meta[cf=optcolor]{output file} (in memory).
-If it is not possible to find it, it will read the \fext{log} file generated by the temporary file with only preamble.
-Once the detection is complete, the package \pkgname{grfext} and \ics*{PrependGraphicsExtensions*} will be added at the end of the preamble:
+In the fifth step, the script applies the \cmdopt{clean} option, removes all the content between \lstinline|%<*remove> ... %</remove>|
+and tries to detect whether the \pkgname{graphicx} package and the \ics{graphicspath} command are in the preamble of the \meta[cf=optcolor]{output file} (in memory).
+If they cannot be found, it reads the \fext{log} file generated by a temporary file with only the preamble.
+Once the detection is complete, the \pkgname{grfext} package and \ics*{PrependGraphicsExtensions*} are added at the end of the preamble:
 
 \begin{examplecode}[numbers=left]
 \usepackage{graphicx}
@@ -1256,8 +1254,8 @@ Once the detection is complete, the package \pkgname{grfext} and \ics*{PrependGr
 \PrependGraphicsExtensions*{.pdf}
 \end{examplecode}
 
-Now converting all extracted code to \ics{includegraphics} and save \sysfile{test-out.tex}
-in \enquote{\sysdir{./}}, then proceed to run:
+Now all the extracted code is converted to \ics{includegraphics}, \sysfile{test-out.tex} is saved
+in \enquote{\sysdir{./}} and then the script runs:
 
 \begin{examplecmd}
 [user@machine ~:]§ `\small\meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler}` -recorder -no-shell-escape test-out.tex
@@ -1267,10 +1265,12 @@ generating the file \sysfile{test-out.pdf}.
 
 \subsection*{Clean temporary files and dirs}
 
-In the sixth step, the script read the files \sysfile{test-fig-1981.fls}
-and \sysfile{test-out.fls}, extract the information from the
-temporary files and dirs generated in the process in \enquote{\sysdir{./}} and then
-delete them together with the directory \sysdir{/tmp/hG45uVklv9}.
+In the sixth step, the script reads the files \sysfile{test-fig-1981.fls}
+and \sysfile{test-out.fls}, gets from them the list of
+temporary files generated in \enquote{\sysdir{./}} and
+deletes them together with the directory \sysdir{/tmp/hG45uVklv9}. Only the files created
+by the script (the temporary files and the auxiliary files of the \meta[cf=optcolor]{output file})
+are deleted; other files written by the document are kept.
 
 Finally the output file \sysfile{test-out.tex} looks like this:
 
@@ -1300,68 +1300,68 @@ Some text
 \section{Extract content}
 \label{sec:extract}
 
-The script provides two ways to \meta{extract} content from \meta[cf=optcolor]{input file},
-using \meta[type=rm,cf=optcolor,ac=gray]{environments} and \meta[type=rm,cf=optcolor,ac=gray]{docstrip tags}.
-Some environment (including \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
+The script provides two ways to \meta{extract} content from the \meta[cf=optcolor]{input file}:
+using \meta[type=rm,cf=optcolor,ac=gray]{environments} and using \meta[type=rm,cf=optcolor,ac=gray]{docstrip tags}.
+Some environments (including the \texttt{\small\bfseries\textcolor{MediumOrchid}{*}} argument)
 are supported by default. If environments are nested, the outermost one will be extracted.
 
 \subsection{Default environments}
 \label{sec:extract:env}
 
 \DescribeTE{preview}
-Environment provide by \pkgname{preview}\cite{preview} package. If any \env{preview} environments
-found in the \meta[cf=optcolor]{input file} will be extracted and converted these. Internally
-the script converts all environments to extract in \env{preview} environments.
-Is better comment this package in preamble unless the option \cmdopt[n]{noprew}{} is
-used. This environment is reserved for the internal process of extraction and conversion, it
-cannot be passed as an argument to the option \cmdopt{skipenv}.
+Environment provided by the \pkgname{preview}\cite{preview} package. Any \env{preview} environments
+found in the \meta[cf=optcolor]{input file} will be extracted and converted. Internally,
+the script converts all the environments to extract into \env{preview} environments.
+It is better to comment out this package in the preamble unless the \cmdopt[n]{noprew}{} option is
+used. This environment is reserved for the internal process of extraction and conversion, so it
+cannot be passed as an argument to the \cmdopt{skipenv} option.
 
 \vspace{0.25\baselineskip}
 
 \DescribeTE{postscript}
-Environment provide by \pkgname{pst-pdf}\cite{pst-pdf}, \pkgname{auto-pst-pdf}\cite{auto-pst-pdf}
+Environment provided by the \pkgname{pst-pdf}\cite{pst-pdf}, \pkgname{auto-pst-pdf}\cite{auto-pst-pdf}
 and \pkgname{auto-pst-pdf-lua}\cite{auto-pst-pdf-lua} packages. Since the \pkgname{pst-pdf}, \pkgname{auto-pst-pdf}
-and \pkgname{auto-pst-pdf-lua} packages internally use the \pkgname{preview} package, is better comment this in preamble.
+and \pkgname{auto-pst-pdf-lua} packages use the \pkgname{preview} package internally, it is better to comment them out in the preamble.
 Only the \emph{content} of this environment is extracted and \emph{\enquote{not}} the environment itself when using the
 \cmdopt{srcenv}{} or \cmdopt{subenv}{} options.
 
 \vspace{0.25\baselineskip}
 
 \DescribeTE{PSTexample}
-Environment provide by \pkgname{pst-exa}\cite{pst-exa} packages. The script automatically detects the
+Environment provided by the \pkgname{pst-exa}\cite{pst-exa} package. The script automatically detects the
 \lstinline|\begin{PSTexample}|  \lstinline|...\end{PSTexample}|
 environments and processes them as separately compiled files. The user should have loaded the
 package with the [\pkgopt{swpl}] or [\pkgopt{tcb}] option and run the script
-using \cmdopt{latex}{} or \cmdopt{xetex}. This environment is reserved for the internal process of extraction and conversion, it
-cannot be passed as an argument to the option \cmdopt{skipenv}{}.
+using \cmdopt{latex}{} or \cmdopt{xetex}. This environment is reserved for the internal process of extraction and conversion, so it
+cannot be passed as an argument to the \cmdopt{skipenv}{} option.
 
 \newpage
 
 \DescribeTE{pspicture}
-Environment provide by \pkgname{PStricks}\cite{pstricks} package. The plain \hologo{TeX}
-syntax \lstinline|\pspicture ... \endpspicture| its converted to \hologo{LaTeX} syntax
-\lstinline|\begin{pspicture} ... \end{pspicture}| if not within the \env{PSTexample} or \env{postscript} environments.
+Environment provided by the \pkgname{PSTricks}\cite{pstricks} package. The plain \hologo{TeX}
+syntax \lstinline|\pspicture ... \endpspicture| is converted to the \hologo{LaTeX} syntax
+\lstinline|\begin{pspicture} ... \end{pspicture}| if it is not within the \env{PSTexample} or \env{postscript} environments.
 
 \vspace{0.75\baselineskip}
 
 \DescribeTE{psgraph}
-Environment provide by \pkgname{pst-plot}\cite{pst-plot} package. The plain \hologo{TeX} syntax \lstinline|\psgraph ... \endpsgraph|
-its converted to \hologo{LaTeX} syntax \lstinline|\begin{psgraph} ... \end{psgraph}| if
+Environment provided by the \pkgname{pst-plot}\cite{pst-plot} package. The plain \hologo{TeX} syntax \lstinline|\psgraph ... \endpsgraph|
+is converted to the \hologo{LaTeX} syntax \lstinline|\begin{psgraph} ... \end{psgraph}| if it is
 not within the \env{PSTexample} or \env{postscript} environments.
 
 \vspace{0.75\baselineskip}
 
 \DescribeTE{tikzpicture}
-Environment provide by \pkgname{TikZ}\cite{tikz} package. The plain \hologo{TeX} syntax \lstinline|\tikzpicture ... \tikzpicture|
-its converted to \hologo{LaTeX} syntax \lstinline|\begin{tikzpicture} ... \end{tikzpicture}|
-but no a short syntax \lstinline|\tikz ... ;|.
+Environment provided by the \pkgname{TikZ}\cite{tikz} package. The plain \hologo{TeX} syntax \lstinline|\tikzpicture ... \endtikzpicture|
+is converted to the \hologo{LaTeX} syntax \lstinline|\begin{tikzpicture} ... \end{tikzpicture}|,
+but the short syntax \lstinline|\tikz ... ;| is not.
 
 \vspace{0.75\baselineskip}
 
 \DescribeTE{pgfpicture}
-Environment provide by \pkgname{pgf}\cite{tikz} package. Since the script uses a
-\emph{\enquote{recursive regular expression}} to extract environments, no presents problems
-if present \env{pgfinterruptpicture}.
+Environment provided by the \pkgname{pgf}\cite{tikz} package. Since the script uses a
+\emph{\enquote{recursive regular expression}} to extract environments, there are no problems
+if \env{pgfinterruptpicture} is present.
 
 If you need to extract other environments you can use one of the options described
 in \ref{sec:optline} or \ref{sec:optfile}.
@@ -1371,8 +1371,8 @@ in \ref{sec:optline} or \ref{sec:optfile}.
 
 \DescribeTE*{ltximg}
 All content included between \lstinline|%<*ltximg> ... %</ltximg>| is extracted.
-The tags can \emph{not} be nested and should be at the beginning of the line and in separate lines.
-Internally the script converts all this tags to \env{preview} environments.
+The tags can\emph{not} be nested and must be at the beginning of the line and on separate lines.
+Internally, the script converts all these tags to \env{preview} environments.
 
 \begin{examplecode}[frame=single]
 % no space before open tag %<*
@@ -1385,21 +1385,21 @@ code to extract
 \subsection{Prevent extraction and remove}
 \label{sec:noextract}
 
-Sometimes you do not want to \emph{\enquote{extract all}} the environments from \meta[cf=optcolor]{input file} or you want to
+Sometimes you do not want to \emph{\enquote{extract all}} the environments from the \meta[cf=optcolor]{input file}, or you want to
 remove environments or arbitrary content. The script provides a convenient way to solve this situation.
 
 \DescribeTE{nopreview}
-Environment provide by \pkgname{preview} package. Internally the script
-converts all \emph{\enquote{skip}} environments to \lstinline|\begin{nopreview}| \dots
-\lstinline|\end{nopreview}|. Is better comment this package in preamble
-unless the option \cmdopt[n]{noprew}{} is used. This environment is
-reserved for the internal process of extraction and conversion, it
-cannot be passed as an argument to the option \cmdopt{extrenv}.
+Environment provided by the \pkgname{preview} package. Internally, the script
+converts all the \emph{\enquote{skipped}} environments to \lstinline|\begin{nopreview}| \dots
+\lstinline|\end{nopreview}|. It is better to comment out this package in the preamble
+unless the \cmdopt[n]{noprew}{} option is used. This environment is
+reserved for the internal process of extraction and conversion, so it
+cannot be passed as an argument to the \cmdopt{extrenv} option.
 
 \DescribeTE*{noltximg}
-All content between \lstinline|%<*noltximg> ... %</noltximg>| are ignored and no extract.
-The tags can \emph{not} be nested and should be at the beginning of the line and in separate lines.
-Internally the script converts all this tags to \env{nopreview} environments.
+All content between \lstinline|%<*noltximg> ... %</noltximg>| is ignored and not extracted.
+The tags can\emph{not} be nested and must be at the beginning of the line and on separate lines.
+Internally, the script converts all these tags to \env{nopreview} environments.
 
 \begin{examplecode}[frame=single]
 % no space before open tag %<*
@@ -1410,8 +1410,8 @@ no extract this
 \end{examplecode}
 
 \DescribeTE*{remove}
-All content between \lstinline|%<*remove> ... %</remove>| are deleted in the \meta[cf=optcolor]{output file}.
-The tags can \emph{not} be nested and should be at the beginning of the line and in separate lines.
+All content between \lstinline|%<*remove> ... %</remove>| is deleted in the \meta[cf=optcolor]{output file}.
+The tags can\emph{not} be nested and must be at the beginning of the line and on separate lines.
 
 \begin{examplecode}[frame=single]
 % no space before open tag %<*
@@ -1422,24 +1422,24 @@ lines removed in output file
 \end{examplecode}
 
 The content will be deleted if it is \emph{\enquote{not}} within a \meta{verbatim} or \meta{verbatim write}
-environment. If you want to remove specific environments automatically you can use one of
+environment. If you want to remove specific environments automatically, you can use one of
 the options described in \ref{sec:optline} or \ref{sec:optfile}.
 
 \section{Image Formats}
 \label{sec:image:format}
 
-The \meta{image formats} generated by the \ltximg{} using \prgname{ghostscript}
-and \prgname{poppler-utils} are the following command lines:
+The \meta{image formats} are generated by \ltximg{} using \prgname{ghostscript}
+and \prgname{poppler-utils} with the following command lines:
 
 \DescribeIF{pdf}
-The image format generated using \prgname{ghostscript}. The line executed by the system is:
+Image format generated using \prgname{ghostscript}. The line executed by the system is:
 
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress
 \end{examplecmd}
 
 \DescribeIF{eps}
-The image format generated using \prgname{pdftoeps}. The line executed by the system is:
+Image format generated using \prgname{pdftops}. The line executed by the system is:
 
 \begin{examplecmd}
 [user@machine ~:]§ pdftops -q -eps
@@ -1448,51 +1448,51 @@ The image format generated using \prgname{pdftoeps}. The line executed by the sy
 \newpage
 
 \DescribeIF{png}
-The image format generated using \prgname{ghostscript}. The line executed by the system is:
+Image format generated using \prgname{ghostscript}. The line executed by the system is:
 
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=pngalpha -r150
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=pngalpha -r150
 \end{examplecmd}
 
 \DescribeIF{jpg}
-The image format generated using \prgname{ghostscript}. The line executed by the system is:
+Image format generated using \prgname{ghostscript}. The line executed by the system is:
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=jpeg -r150 -dJPEGQ=100 \
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=jpeg -r150 -dJPEGQ=100 \
                       -dGraphicsAlphaBits=4 -dTextAlphaBits=4
 \end{examplecmd}
 
 \DescribeIF{ppm}
-The image format generated using \prgname{pdftoppm}. The line executed by the system is:
+Image format generated using \prgname{pdftoppm}. The line executed by the system is:
 
 \begin{examplecmd}
 [user@machine ~:]§ pdftoppm -q -r 150
 \end{examplecmd}
 
 \DescribeIF{tiff}
-The image format generated using \prgname{ghostscript}. The line executed by the system is:
+Image format generated using \prgname{ghostscript}. The line executed by the system is:
 
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=tiff32nc -r150
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=tiff32nc -r150
 \end{examplecmd}
 
 \DescribeIF{svg}
-The image format generated using \prgname{pdftocairo}. The line executed by the system is:
+Image format generated using \prgname{pdftocairo}. The line executed by the system is:
 
 \begin{examplecmd}
 [user@machine ~:]§ pdftocairo -q -r 150
 \end{examplecmd}
 
 \DescribeIF{bmp}
-The image format generated using \prgname{ghostscript}. The line executed by the system is:
+Image format generated using \prgname{ghostscript}. The line executed by the system is:
 
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=bmp32b -r150
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=bmp32b -r150
 \end{examplecmd}
 
 \section{How to use}
 \subsection{Syntax}
 
-The syntax for \ltximg{} is simple, if your use the version provided in your \hologo{TeX} distribution:
+The syntax for \ltximg{} is simple. If you use the version provided in your \hologo{TeX} distribution:
 
 \begin{examplecmd}
 [user@machine ~:]§ ltximg `\small\oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options} \textcolor{gray}{\texttt{[-\/-]}} \meta[cf=optcolor]{input file}`
@@ -1504,23 +1504,23 @@ If the development version is used:
 [user@machine ~:]§ perl ltximg `\small\oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options} \textcolor{gray}{\texttt{[-\/-]}} \meta[cf=optcolor]{input file}`
 \end{examplecmd}
 
-The extension valid for \meta[cf=optcolor]{input file} are \fext{tex} or \fext{ltx},
-relative or absolute paths for files and directories is not supported. If used without
-\oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options} the extracted environments are converted to \iext{pdf}
-image format and saved in the \sysdir{./images} directory using \prgname*{pdflatex} and \pkgname{preview} package.
+The valid extensions for the \meta[cf=optcolor]{input file} are \fext{tex} and \fext{ltx};
+relative or absolute paths for files and directories are not supported. If used without
+\oarg[type=tt,cf=optcolor,sbc=gray,ac=lightgray]{options}, the extracted environments are converted to the \iext{pdf}
+image format and saved in the \sysdir{./images} directory using \prgname*{pdflatex} and the \pkgname{preview} package.
 
 \subsection{Command line interface}
 \label{sec:optline}
 
 The script provides a \emph{command line interface} with short \textcolor{optcolor}{\bfseries\texttt{-}}
-and long \textcolor{optcolor}{\bfseries\texttt{--}} option, they may be given before
-the name of the \meta[cf=optcolor]{input file}, the order of specifying the options is not significant.
+and long \textcolor{optcolor}{\bfseries\texttt{--}} options. They must be given before
+the name of the \meta[cf=optcolor]{input file}, and the order in which they are given is not significant.
 Options that accept a \meta{value} require either a blank space \verb*| | or \textcolor{optcolor}{\bfseries\texttt{=}}
-between the option and the \meta{value}. Multiple short options can be bundling and if the last option takes a
+between the option and the \meta{value}. Multiple short options can be bundled, and if the last option takes a
 \meta{comma separated list} you need \textcolor{optcolor}{\bfseries\texttt{-\/-}} at the end.
 
 \DescribeCmd[h]{help}{boolean}{off}
-Display a command line help and exit.
+Display the command line help and exit.
 
 \DescribeCmd[l]{log}{boolean}{off}
 Write a \Fext{ltximg}{log} file with all process information.
@@ -1529,50 +1529,50 @@ Write a \Fext{ltximg}{log} file with all process information.
 Display the current version (\fileversion) and exit.
 
 \DescribeCmd[V]{verbose}{boolean}{off}
-Show verbose information of process in terminal.
+Show verbose information about the process in the terminal.
 
 \DescribeCmd[d]{dpi}{integer}{150}
-Dots per inch for images files. Values are positive integers less than or equal to 2500.
+Dots per inch for image files. Values are positive integers less than 2500.
 
 \DescribeCmd[t]{tif}{boolean}{off}
-Create a \fext{tif} images files using \prgname{ghostscript}.
+Create \fext{tif} image files using \prgname{ghostscript}.
 
 \DescribeCmd[b]{bmp}{boolean}{off}
-Create a \fext{bmp} images files using \prgname{ghostscript}.
+Create \fext{bmp} image files using \prgname{ghostscript}.
 
 \DescribeCmd[j]{jpg}{boolean}{off}
-Create a \fext{jpg} images files using \prgname{ghostscript}.
+Create \fext{jpg} image files using \prgname{ghostscript}.
 
 \DescribeCmd[p]{png}{boolean}{off}
-Create a \fext{png} transparent image files using \prgname{ghostscript}.
+Create transparent \fext{png} image files using \prgname{ghostscript}.
 
 \DescribeCmd[e]{eps}{boolean}{off}
-Create a \fext{eps} image files using \prgname{pdftops}.
+Create \fext{eps} image files using \prgname{pdftops}.
 
 \DescribeCmd[s]{svg}{boolean}{off}
-Create a \fext{svg} image files using \prgname{pdftocairo}.
+Create \fext{svg} image files using \prgname{pdftocairo}.
 
 \DescribeCmd[P]{ppm}{boolean}{off}
-Create a \fext{ppm} image files using \prgname{pdftoppm}.
+Create \fext{ppm} image files using \prgname{pdftoppm}.
 
 \DescribeCmd[g]{gray}{boolean}{off}
-Create a gray scale for all images using \prgname{ghostscript}. The line behind this options is:
+Create all images in gray scale using \prgname{ghostscript}. The line behind this option is:
 
 \begin{examplecmd}
-[user@machine ~:]§ gs -q -dNOSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress        \
+[user@machine ~:]§ gs -q -dSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress        \
                       -sColorConversionStrategy=Gray -dProcessColorModel=/DeviceGray
 \end{examplecmd}
 
 \DescribeCmd[f]{force}{boolean}{off}
 Try to capture \lstinline|\psset|\marg[type=tt]{code} and \lstinline|\tikzset|\marg[type=tt]{code} to extract.
 When using the \cmdopt{force} option the script will try to capture \lstinline|\psset|\marg[type=tt]{code} or
-\lstinline|\tikzset|\marg[type=tt]{code} and leave it inside the \env{preview} environment, any line that is between \lstinline|\psset|\marg[type=tt]{code} and
+\lstinline|\tikzset|\marg[type=tt]{code} and leave it inside the \env{preview} environment; any line between \lstinline|\psset|\marg[type=tt]{code} and
 \lstinline|\begin{pspicture}| or between \lstinline|\tikzset|\marg[type=tt]{code} and \lstinline|\begin{tikzpicture}| will be captured.
 
 \DescribeCmd[n]{noprew}{boolean}{off}
-Create images files without \pkgname{preview} package. The \lstinline|\begin{preview}|\ldots \lstinline|\end{preview}|
-lines are only used as delimiters for extracting the content \emph{without} using the package \pkgname{preview}.
-Using this option \emph{\enquote{only}} the extracted environments are processed and not the whole \meta[cf=optcolor]{input file}, sometimes
+Create image files without the \pkgname{preview} package. The \lstinline|\begin{preview}|\ldots \lstinline|\end{preview}|
+lines are only used as delimiters for extracting the content \emph{without} using the \pkgname{preview} package.
+With this option \emph{\enquote{only}} the extracted environments are processed, not the whole \meta[cf=optcolor]{input file}; sometimes
 it is better to use it together with \cmdopt{force}. This option is used automatically when the
 \meta[cf=optcolor]{input file} has \ics{DocumentMetadata}, since the \pkgname{preview} package does not work
 correctly with it.
@@ -1580,48 +1580,48 @@ correctly with it.
 \DescribeCmd[m]{margins}{integer}{0}
 Set margins in \texttt{bp} for \scriptname{pdfcrop}.
 
-\DescribeCmd[r]{runs}{\textnormal{\ttfamily 1\textbar 2\textbar 3}}{1}
+\DescribeCmd[r]{runs}{\textnormal{\ttfamily 1\textbar 2}}{1}
 Set the number of times the \meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler} will run
 on the \meta[cf=optcolor]{input file} for environment extraction.
 
 \DescribeCmd[o]{output}{file name}{empty}
 Create \meta{file name} with all extracted environments converted to \ics{includegraphics}.
-Only \meta{file name} must be passed \emph{without} relative or absolute paths, it can only
+Only the \meta{file name} must be passed, \emph{without} relative or absolute paths, and it can only
 contain letters, digits, \texttt{.}, \texttt{+}, \texttt{-} and \texttt{\_}.
 
 \DescribeCmd{prefix}{string}{fig}
-Set \meta{prefix} append to each generated files. It can only contain letters, digits,
+Set the \meta{prefix} appended to each generated file. It can only contain letters, digits,
 \texttt{.}, \texttt{+}, \texttt{-} and \texttt{\_}.
 
 \DescribeCmd{myverb}{macro name}{myverb}
 Set custom verbatim command \lstinline+\myverb+. Just pass the \meta{macro name}{}
-\emph{without} \enquote{\textcolor{blue!75}{\texttt{\bfseries\textbackslash}}}, it can only contain letters.
+\emph{without} \enquote{\textcolor{blue!75}{\texttt{\bfseries\textbackslash}}}; it can only contain letters.
 
 \DescribeCmd{imgdir}{string}{images}
-Set the name of directory for save generated files. Only the \meta{name} of directory
-must be passed \emph{without} relative or absolute paths, it can only contain letters, digits,
+Set the name of the directory where the generated files are saved. Only the \meta{name} of the directory
+must be passed, \emph{without} relative or absolute paths, and it can only contain letters, digits,
 \texttt{.}, \texttt{+}, \texttt{-} and \texttt{\_}.
 
 \DescribeCmd{zip}{boolean}{off}
 Compress the files generated by the script in \sysdir{./images} in \fext{zip} format.
-Does not include \meta[cf=optcolor]{output file}.
+The \meta[cf=optcolor]{output file} is not included.
 
 \DescribeCmd{tar}{boolean}{off}
 Compress the files generated by the script in \sysdir{./images} in \fext{tar.gz} format.
-Does not include \meta[cf=optcolor]{output file}.
+The \meta[cf=optcolor]{output file} is not included.
 
 \DescribeCmd{srcenv}{boolean}{off}
-Create separate files with \emph{\enquote{only code}} for all extracted
+Create separate files with \emph{\enquote{only the code}} of all the extracted
 environments. This option is mutually exclusive with \cmdopt{subenv}.
 
 \DescribeCmd{subenv}{boolean}{off}
-Create a \meta{standalone} files (with \emph{\enquote{preamble and code}}) for all extracted
+Create \meta{standalone} files (with \emph{\enquote{preamble and code}}) for all the extracted
 environments. This option is designed to generate \emph{\enquote{compilable files}}
-for each extracted environment, is mutually exclusive with \cmdopt{srcenv}.
+for each extracted environment and is mutually exclusive with \cmdopt{srcenv}.
 
 \DescribeCmd{shell}{boolean}{off}
 Enable \ics*{write18}\meta{shell command}. For security reasons this option is only accepted
-in the command line, it is ignored if it is passed from the \meta[cf=optcolor]{input file}.
+on the command line; it is ignored if it is passed from the \meta[cf=optcolor]{input file}.
 
 \DescribeCmd{norun}{boolean}{off}
 Execute the script, but do not create image files. This option is designed to
@@ -1629,134 +1629,134 @@ be used in conjunction with \cmdopt{srcenv} or \cmdopt{subenv} and to
 debug the \meta[cf=optcolor]{output file}.
 
 \DescribeCmd{nopdf}{boolean}{off}
-Don't create a \fext{pdf} image files.
+Don't create \fext{pdf} image files.
 
 \DescribeCmd{nocrop}{boolean}{off}
-Don't run \scriptname{pdfcrop} in image files.
+Don't run \scriptname{pdfcrop} on the image files.
 
 \DescribeCmd{arara}{boolean}{off}
-Use \prgname*{arara}\footnote{\url{https://ctan.org/pkg/arara}} tool for compiler \meta[cf=optcolor]{input file}
-and \meta[cf=optcolor]{output file}. This option is designed to full process \meta[cf=optcolor]{input file}
-and \meta[cf=optcolor]{output file}, is mutually exclusive with \emph{\enquote{any}} other
+Use the \prgname*{arara}\footnote{\url{https://ctan.org/pkg/arara}} tool to compile the \meta[cf=optcolor]{input file}
+and the \meta[cf=optcolor]{output file}. This option is designed to fully process the \meta[cf=optcolor]{input file}
+and the \meta[cf=optcolor]{output file}, and is mutually exclusive with \emph{\enquote{any}} other
 \meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler} option. See \ref{sec:arara} for more information.
 
 \DescribeCmd{xetex}{boolean}{off}
-Using \prgname*{xelatex} compiler \meta[cf=optcolor]{input file} and \meta[cf=optcolor]{output file}.
-In the execution \prgname*{xelatex} is called with the \prgopt*{no-pdf} option
-generating a \fext{xvd} file and then it is processed using \prgname*{xdvipdfmx},
-this is only to execute \emph{faster} conversion of environments to images
-and it is only done on the \meta[cf=optcolor]{input file}. When the \pkgname{pstricks} package
+Use \prgname*{xelatex} to compile the \meta[cf=optcolor]{input file} and the \meta[cf=optcolor]{output file}.
+\prgname*{xelatex} is called with the \prgopt*{no-pdf} option,
+generating an \fext{xdv} file that is then processed with \prgname*{xdvipdfmx};
+this is only done to convert the environments to images \emph{faster}
+and only for the \meta[cf=optcolor]{input file}. When the \pkgname{pstricks} package
 is loaded, \prgname*{xdvipdfmx} uses the configuration file \sysfile{dvipdfmx-unsafe.cfg}
 (the same as \prgname*{xelatex-unsafe}) to support transparencies.
 
 \DescribeCmd{latex}{boolean}{off}
 Using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
-compiler in \meta[cf=optcolor]{input file} and \prgname*{pdflatex} for
-\meta[cf=optcolor]{output file}. To support transparencies in the
-updated versions of \prgname{ghostscript} the line executed by \scriptname{ps2pdf} is:
+for the \meta[cf=optcolor]{input file} and \prgname*{pdflatex} for the
+\meta[cf=optcolor]{output file}. To support transparencies in
+recent versions of \prgname{ghostscript}, the line executed by \scriptname{ps2pdf} is:
 
 \begin{examplecmd}
-[user@machine ~:]§ ps2pdf -sPDFSETTINGS=prepress -sAutoRotatePages=None -dALLOWPSTRANSPARENCY
+[user@machine ~:]§ ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY
 \end{examplecmd}
 
 \DescribeCmd{dvips}{boolean}{off}
 Using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
-for compiler \meta[cf=optcolor]{input file} and \meta[cf=optcolor]{output file}. To support transparencies in the
-updated versions of \prgname{ghostscript} the line executed by \scriptname{ps2pdf} is:
+for the \meta[cf=optcolor]{input file} and the \meta[cf=optcolor]{output file}. To support transparencies in
+recent versions of \prgname{ghostscript}, the line executed by \scriptname{ps2pdf} is:
 
 \begin{examplecmd}
-[user@machine ~:]§ ps2pdf -sPDFSETTINGS=prepress -sAutoRotatePages=None -dALLOWPSTRANSPARENCY
+[user@machine ~:]§ ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY
 \end{examplecmd}
 
 \DescribeCmd{dvilua}{boolean}{off}
 Using \prgname*{dvilualatex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
-for compiler \meta[cf=optcolor]{input file} and \prgname*{lualatex} for \meta[cf=optcolor]{output file}. To support transparencies in the
-updated versions of \prgname{ghostscript} the line executed by \scriptname{ps2pdf} is:
+for the \meta[cf=optcolor]{input file} and \prgname*{lualatex} for the \meta[cf=optcolor]{output file}. To support transparencies in
+recent versions of \prgname{ghostscript}, the line executed by \scriptname{ps2pdf} is:
 
 \begin{examplecmd}
-[user@machine ~:]§ ps2pdf -sPDFSETTINGS=prepress -sAutoRotatePages=None -dALLOWPSTRANSPARENCY
+[user@machine ~:]§ ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY
 \end{examplecmd}
 
 \DescribeCmd{dvipdf}{boolean}{off}
 Using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
-compiler in \meta[cf=optcolor]{input file} and \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvipdfmx}
-for \meta[cf=optcolor]{output file}. This is the same process used by \cmdopt{latexmk}
+for the \meta[cf=optcolor]{input file} and \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvipdfmx}
+for the \meta[cf=optcolor]{output file}. This is the same process used by \cmdopt{latexmk}
 with \texttt{-pdfdvi} for the \meta[cf=optcolor]{output file}. The bounding box of the
 images (\fext{xbb} files) is written using \prgname*{extractbb}, so the
 \meta[cf=optcolor]{output file} is compiled without shell escape.
 
 \DescribeCmd{latexmk}{boolean}{off}
-Using \scriptname{latexmk}\footnote{\url{https://www.ctan.org/pkg/latexmk}} for process \meta[cf=optcolor]{output file}.
-This option is designed to full process \meta[cf=optcolor]{output file}, is mutually exclusive with \cmdopt{arara}.
+Use \scriptname{latexmk}\footnote{\url{https://www.ctan.org/pkg/latexmk}} to process the \meta[cf=optcolor]{output file}.
+This option is designed to fully process the \meta[cf=optcolor]{output file} and is mutually exclusive with \cmdopt{arara}.
 
 \DescribeCmd{luatex}{boolean}{off}
-Using \prgname*{lualatex} for compiler \meta[cf=optcolor]{input file} and \meta[cf=optcolor]{output file}.
+Use \prgname*{lualatex} to compile the \meta[cf=optcolor]{input file} and the \meta[cf=optcolor]{output file}.
 
 \DescribeCmd{clean}{\textnormal{\ttfamily doc\textbar pst\textbar tkz\textbar all\textbar off}}{doc}
-Removes specific content in \meta[cf=optcolor]{output file}. Valid values for this option are:
+Remove specific content in the \meta[cf=optcolor]{output file}. Valid values for this option are:
 
 \begin{description}[font=\ttfamily, nosep, noitemsep, leftmargin=0pt]
 \item[\textcolor{gray}{doc}] All content after \lstinline+\end{document}+ is removed.
-\item[\textcolor{gray}{pst}] All \lstinline|\psset|\marg[type=tt]{code} and \pkgname{PStricks} package is removed in \meta{preamble} and \meta{body}.
-\item[\textcolor{gray}{tkz}] All \lstinline|\tikzset|\marg[type=tt]{code} is removed in \meta{body}.
+\item[\textcolor{gray}{pst}] All \lstinline|\psset|\marg[type=tt]{code} and the \pkgname{PSTricks} package are removed in the \meta{preamble} and the \meta{body}.
+\item[\textcolor{gray}{tkz}] All \lstinline|\tikzset|\marg[type=tt]{code} are removed in the \meta{body}.
 \item[\textcolor{gray}{all}] Activates \textcolor{gray}{\texttt{doc}}, \textcolor{gray}{\texttt{pst}} and \textcolor{gray}{\texttt{tkz}}.
-\item[\textcolor{gray}{off}] Deactivate all.
+\item[\textcolor{gray}{off}] Deactivates all of them.
 \end{description}
 
 \DescribeCmd{extrenv}{comma separated list}{empty}
-Add environments to extract, if it's the last option passed need \textcolor{optcolor}{\textbf{\texttt{-\/-}}}
+Add environments to extract. If it is the last option passed, you need \textcolor{optcolor}{\textbf{\texttt{-\/-}}}
 at the end. The environments \env{document} and \env{nopreview} are not supported in this option.\par
 
 \DescribeCmd{skipenv}{comma separated list}{empty}
-Add environments that should \emph{\enquote{not be extracted}} and that the script supports
-by default, if it's the last option passed need \textcolor{optcolor}{\textbf{\texttt{-\/-}}}
+Add environments that should \emph{\enquote{not be extracted}} among those the script supports
+by default. If it is the last option passed, you need \textcolor{optcolor}{\textbf{\texttt{-\/-}}}
 at the end. The environments \env{PSTexample} and \env{preview} are not supported in this option.\par
 
 \DescribeCmd{verbenv}{comma separated list}{empty}
-Add \meta{verbatim standard} environment support, if it's the last option
-passed need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end.\par
+Add support for \meta{verbatim standard} environments. If it is the last option
+passed, you need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end.\par
 
 \newpage
 
 \DescribeCmd{writenv}{comma separated list}{empty}
-Add \meta{verbatim write} environment support, if it's the last option
-passed need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end.\par
+Add support for \meta{verbatim write} environments. If it is the last option
+passed, you need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end.\par
 
 \DescribeCmd{deltenv}{comma separated list}{empty}
-Add environments to deleted in \meta[cf=optcolor]{output file}. The environments are
-delete only in \meta{body} of \meta[cf=optcolor]{output file}, if it's the last option
-passed need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end. The environment \env{document}
+Add environments to delete in the \meta[cf=optcolor]{output file}. The environments are
+deleted only in the \meta{body} of the \meta[cf=optcolor]{output file}. If it is the last option
+passed, you need \textcolor{optcolor}{\textbf{\texttt{-\/-}}} at the end. The environment \env{document}
 is not supported in this option.\par
 
 \subsection*{Passing options from command line}
 
-An example of usage from command line:
+An example of usage from the command line:
 
 \begin{examplecmd}
 [user@machine ~:]§ ltximg --latex -s -o test-out  test-in.ltx
 \end{examplecmd}
 
-Create a \sysdir{./images} directory (if it does not exist) with all extracted environments converted to image
+This creates a \sysdir{./images} directory (if it does not exist) with all the extracted environments converted to image
 formats (\iext{pdf}, \iext{svg}) in individual files, an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{test-out.ltx}
-with all extracted environments converted to \ics{includegraphics} and a single file
-\meta[ac=LightSlateGrey,cf=OrangeRed]{test-in-fig-all.ltx} with only the extracted environments
+with all the extracted environments converted to \ics{includegraphics} and a single file
+\meta[ac=LightSlateGrey,cf=OrangeRed]{test-in-fig-all.ltx} with only the extracted environments,
 using \prgname*{latex}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\prgname*{dvips}\textcolor{optcolor}{\texttt{\bfseries\guillemotright}}\scriptname{ps2pdf}
-and \pkgname{preview} package for for process \meta[ac=LightSlateGrey,cf=OrangeRed]{test-in.ltx} and
+and the \pkgname{preview} package to process \meta[ac=LightSlateGrey,cf=OrangeRed]{test-in.ltx}, and
 \prgname*{pdflatex} for \meta[ac=LightSlateGrey,cf=OrangeRed]{test-out.ltx}.
 
 \subsection{Options from input file}
 \label{sec:optfile}
 
-Many of the ideas in this section are inspired by the \arara.
+Many of the ideas in this section are inspired by \arara.
 A very useful way to pass options to the script is to place them in commented
 lines at the beginning of the file, very much in the \emph{\enquote{style of \arara}}.
 
 \DescribeOptFile*{\meta[ac=lightgray,cf=optcolor]{argument}}{option one, option two, option three, \ldots}
 \DescribeOptFile*{\meta[ac=lightgray,cf=optcolor]{argument}}{option one, option two, option three, \ldots}[\textcolor{gray}{!}]
 
-The vast majority of the \meta[ac=lightgray,cf=optcolor]{options} can be passed into the \meta[cf=optcolor]{input file}. These
-should be put at the beginning of the file in commented lines and everything must
-be on the same line, the exclamation mark \textcolor{optcolor}{\texttt{!}} deactivates the \meta{options}.
+The vast majority of the \meta[ac=lightgray,cf=optcolor]{options} can be passed in the \meta[cf=optcolor]{input file}. They
+must be placed at the beginning of the file in commented lines, and each one must
+be on a single line; the exclamation mark \textcolor{optcolor}{\texttt{!}} deactivates the \meta{options}.
 When passing options from the \meta[cf=optcolor]{input file} you should be aware that
 they must \emph{\enquote{not}} contain \textcolor{optcolor}{\texttt{-}} or \textcolor{optcolor}{\texttt{-\/-}},
 the \textcolor{optcolor}{\texttt{=}} sign between an option and its value is mandatory,
@@ -1764,26 +1764,26 @@ short names are disabled and options found in the \meta[cf=optcolor]{input file}
 those passed on the command line. Valid values for \meta[ac=lightgray,cf=optcolor]{argument} are the following:
 
 \DescribeOptFile{extrenv}{environment one, environment two, environment three, \ldots}
-This line is to indicate to the script which environments, not supported by
+This line tells the script which environments, not supported by
 default, are extracted.
 
 \DescribeOptFile{skipenv}{environment one, environment two, environment three, \ldots}
-This line is to indicate to the script which environments, of the ones
+This line tells the script which environments, among those
 supported by default, should not be extracted.
 
 \DescribeOptFile{verbenv}{environment one, environment two, environment three, \ldots}
-This line is to indicate to the script which environments, its considerate a \meta{verbatim standard}.
+This line tells the script which environments are considered \meta{verbatim standard}.
 
 \DescribeOptFile{writenv}{environment one, environment two, environment three, \ldots}
-This line is to indicate to the script which environments its consider \meta{verbatim write}.
+This line tells the script which environments are considered \meta{verbatim write}.
 
 \DescribeOptFile{deltenv}{environment one, environment two, environment three, \ldots}
-This line is to indicate to the script which environments are deleted.
+This line tells the script which environments are deleted.
 
 \DescribeOptFile{options}{option one = value, option two = value, option three = value, \ldots}
-This line is to indicate to the script which options(other than those listed above) need to process.
+This line tells the script which options (other than those listed above) to process.
 
-All options passed from the \meta[cf=optcolor]{input file} are validated by the \ltximg{} after they are read,
+All options passed from the \meta[cf=optcolor]{input file} are validated by \ltximg{} after they are read,
 except \cmdopt{shell}, which is ignored for security reasons. If you are going to
 create an \meta[cf=optcolor]{output file} and you do not want these lines to remain, it is better to
 place them inside the \lstinline|%<*remove> ... %</remove>|. Like this:
@@ -1797,7 +1797,7 @@ place them inside the \lstinline|%<*remove> ... %</remove>|. Like this:
 
 \subsection*{Passing options from input file}
 
-Adding the following lines to the beginning of the file \sysfile{file-in.tex}:
+Adding the following lines at the beginning of the file \sysfile{file-in.tex}:
 
 \begin{examplecode}[numbers=left]
 % ltximg: options: { luatex, output = file-out, imgdir = pics, prefix = env }
@@ -1809,45 +1809,45 @@ and run:
 [user@machine~:]§ ltximg file-in.tex
 \end{examplecmd}
 
-Create a \sysdir{./pics} directory (if it does not exist) with all extracted environments,
+This creates a \sysdir{./pics} directory (if it does not exist) with all the extracted environments,
 except \env{tikzpicture}, converted to image formats (\iext{pdf}) in individual files,
-an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all extracted environments
-converted to \ics{includegraphics} and environment \LWenv{filecontents} removed,
-a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in-env-all.ltx} with \emph{only} the extracted environments
-using \prgname*{lualatex} and \pkgname{preview} package for process \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in.tex}
+an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all the extracted environments
+converted to \ics{includegraphics} and the \LWenv{filecontents} environments removed,
+and a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in-env-all.tex} with \emph{only} the extracted environments,
+using \prgname*{lualatex} and the \pkgname{preview} package to process \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in.tex}
 and \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex}.
 
 \section{The way of \texttt{arara}}
 \label{sec:arara}
 
-By design, \ltximg{} only runs \emph{\enquote{one or more compilation}} on top
-of the \meta[cf=optcolor]{input file}, but, sometimes you need to process in a specific mode the \meta[cf=optcolor]{input file}
-or needs to be processed with something other than \hologo{LaTeX}, \hologo{XeLaTeX}, \hologo{pdfLaTeX} or \hologo{LuaLaTeX} engine.
-This is where \arara\cite{arara} comes in, this \emph{\enquote{great little tool}},
-is able to have complete control over the compilation of the \meta[cf=optcolor]{input file}, we just
+By design, \ltximg{} only runs \emph{\enquote{one or more compilations}} of
+the \meta[cf=optcolor]{input file}, but sometimes the \meta[cf=optcolor]{input file} needs to be processed in a specific way
+or with something other than the \hologo{LaTeX}, \hologo{XeLaTeX}, \hologo{pdfLaTeX} or \hologo{LuaLaTeX} engine.
+This is where \arara\cite{arara} comes in: this \emph{\enquote{great little tool}}
+can take complete control over the compilation of the \meta[cf=optcolor]{input file}. We just
 have to keep a few considerations in mind:
 
 \begin{enumerate}[font=\small, nosep, noitemsep,leftmargin=*]
 \item Read the documentation (this always comes first).
-\item Add \lstinline|{ options: [-recorder] }| to \enquote{rule} for clean temporary files.
-\item Avoiding the use of \lstinline|: clean: { extensions: [...] }|.
+\item Add \lstinline|{ options: [-recorder] }| to each \enquote{rule} to clean temporary files.
+\item Avoid using \lstinline|: clean: { extensions: [...] }|.
 \item Don't set \lstinline|-jobname| and \lstinline|-output-directory| in any \enquote{rule}.
 \end{enumerate}
 
-When the \cmdopt{arara} option is passed to the script, the line that runs in the system is:
+When the \cmdopt{arara} option is passed to the script, the line executed by the system is:
 
 \begin{examplecmd}
 [user@machine~:]§ `\small\prgname{arara}` --log file.tex
 \end{examplecmd}
 
-If you have several \enquote{rules} within the file they will all be executed, to avoid this we must add:
+If you have several \enquote{rules} in the file, they will all be executed. To avoid this, add:
 
 \begin{examplecode}[numbers=left]
 % arara: halt
 \end{examplecode}
 
-After the last \enquote{rule} you have at the beginning of the file. With all these considerations
-in mind it is possible to extract and convert environments
+after the last \enquote{rule} at the beginning of the file. With all these considerations
+in mind, it is possible to extract and convert environments
 from \emph{any file}.
 
 For example, by adding these lines at the beginning of the file:
@@ -1866,12 +1866,12 @@ and run:
 [user@machine~:]§ ltximg test.tex
 \end{examplecmd}
 
-Create a \sysdir{./images} directory (if it does not exist) with all extracted
+This creates a \sysdir{./images} directory (if it does not exist) with all the extracted
 environments converted to image format (\iext{pdf}) in individual files,
-an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all exatracted environments
-converted to \ics{includegraphics}, a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{test-tkz-all.tex}
-with only the extracted environments using \pkgname{preview} package and \prgname*{lualatex} \emph{\enquote{two times}}
-for process \meta[ac=LightSlateGrey,cf=OrangeRed]{test.tex} and \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex}.
+an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all the extracted environments
+converted to \ics{includegraphics}, and a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{test-tkz-all.tex}
+with only the extracted environments, using the \pkgname{preview} package and \prgname*{lualatex} \emph{\enquote{twice}}
+to process \meta[ac=LightSlateGrey,cf=OrangeRed]{test.tex} and \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex}.
 
 Remember that the \meta[cf=optcolor]{input file} and \meta[cf=optcolor]{output file}
 will be compiled using the same \enquote{rule}. One \emph{trick} to get around this situation is to use:
@@ -1887,39 +1887,39 @@ will be compiled using the same \enquote{rule}. One \emph{trick} to get around t
 % arara: xelatex: { options: [-recorder] }
 \end{examplecode}
 
-The content between \lstinline|%<*remove> ... %</remove>| are remove from output file
+The content between \lstinline|%<*remove> ... %</remove>| is removed from the output file
 before compiling. Thus, the output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} will be
-compiled using \prgname*{xelatex} \emph{\enquote{two times}}.
+compiled using \prgname*{xelatex} \emph{\enquote{twice}}.
 
 As a final consideration, \ltximg{} passes options to the \pkgname{preview} package and
-the \scriptname{pdfcrop} script according to the engine used. When using \cmdopt{arara} it
-will \emph{\enquote{try}} to detect the used engine by means of a regular expression, if the
-detection fails the default values will be used.
+the \scriptname{pdfcrop} script according to the engine used. When using \cmdopt{arara}, it
+will \emph{\enquote{try}} to detect the engine used by means of a regular expression; if the
+detection fails, the default values will be used.
 
 This does not affect the process of creating \meta{standalone} files and can be prevented by using \cmdopt{noprew}
 or \cmdopt{nocrop} at the cost of not having the images cropped.
 
-In this way we can \meta{compile} and \meta{convert} any document as long as the conditions
-of the \meta[cf=optcolor]{input file} are met and the correct \enquote{rule} are used.
+In this way we can \meta{compile} and \meta{convert} any document, as long as the conditions
+of the \meta[cf=optcolor]{input file} are met and the correct \enquote{rules} are used.
 
 \section{Note for \texttt{dvisvgm} users}
 \label{sec:dvisvgm}
 
 By design, the image format \iext{svg} is created using \prgname{pdftocairo} over the
-generated \iext{pdf} file, but, if you want to have a good \iext{svg} files that preserve our \emph{typographic} fonts it is best to
+generated \iext{pdf} file, but if you want good \iext{svg} files that preserve the \emph{typographic} fonts, it is best to
 use \prgname{dvisvgm}\footnote{\url{https://ctan.org/pkg/dvisvgm}}. The best results of \prgname{dvisvgm}\cite{dvisvgm} are obtained when processing the file in \fext{dvi} or \fext{xdv}
-format, there are two possible ways to do this:
+format. There are two possible ways to do this:
 
 \begin{enumerate}[font=\small, nosep, noitemsep,leftmargin=*]
-\item Execute the script using \cmdopt{subenv}{} and \cmdopt{norun}{} to generate \meta{standalone} files, move to \sysdir{./images}
-and generate \fext{dvi} or \fext{xdv} files, then running:
+\item Run the script using \cmdopt{subenv}{} and \cmdopt{norun}{} to generate the \meta{standalone} files, move to \sysdir{./images},
+generate the \fext{dvi} or \fext{xdv} files and then run:
 
 \begin{examplecmd}
 [user@machine~:]§ for i in *.tex; do `\meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler} \oarg[type=tt,cf=gray,sbc=optcolor,ac=gray]{options}` §i;done
 [user@machine~:]§ for i in *.dvi; do `\small\prgname{dvisvgm} \oarg[type=tt,cf=gray,sbc=optcolor,ac=gray]{options}` §i;done
 \end{examplecmd}
 
-\item Execute the script using \cmdopt{norun}{}, move to \sysdir{./images} and generate  \fext{dvi} or \fext{xdv} file, then running:
+\item Run the script using \cmdopt{norun}{}, move to \sysdir{./images}, generate the \fext{dvi} or \fext{xdv} file and then run:
 
 \begin{examplecmd}
 [user@machine~:]§ `\meta[type=tt,cf=ForestGreen,ac=lightgray]{compiler} \oarg[type=tt,cf=gray,sbc=optcolor,ac=gray]{options}` test-fig-all.tex
@@ -1930,11 +1930,11 @@ and generate \fext{dvi} or \fext{xdv} files, then running:
 
 \section{Example using \texttt{latexmk}}
 
-If you are a user of \scriptname{latexmk}, another great utility that automates the compilation process, you must keep
-in mind that this will run only in the \meta{output file}. Consider the following example
+If you use \scriptname{latexmk}, another great utility that automates the compilation process, keep
+in mind that it will only run on the \meta{output file}. Consider the following example
 adapted from \href{https://tex.stackexchange.com/a/209059}{How to get tikzmark to work} and
 \href{https://tex.stackexchange.com/a/114847}{Draw an aircraft with Tikz}
-to generate an image in \iext{svg}, \iext{png} and \iext{pdf} format from environment \env{picture} using \prgname*{lualatex} and \scriptname{latexmk}.
+to generate images in \iext{svg}, \iext{png} and \iext{pdf} format from the \env{picture} environment using \prgname*{lualatex} and \scriptname{latexmk}.
 
 \begin{examplecode}[numbers=left]
 %<*remove>
@@ -1978,11 +1978,11 @@ We now run:
 [user@machine~:]§ ltximg --luatex --latexmk --svg --png -o file-out file-in.tex
 \end{examplecmd}
 
-Create a \sysdir{./images} directory (if it does not exist) with all \env{picture} environments,
+This creates a \sysdir{./images} directory (if it does not exist) with all the \env{picture} environments,
 except \env{tikzpicture}, converted to image formats (\iext{svg}, \iext{png}, \iext{pdf}),
-an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all \env{picture} environments
-converted to \ics{includegraphics}, a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in-fig-all.ltx} with
-only environments \env{picture} extracted using \prgname*{lualatex} and \pkgname{preview} package for process
+an output file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex} with all the \env{picture} environments
+converted to \ics{includegraphics}, and a single file \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in-fig-all.tex} with
+only the extracted \env{picture} environments, using \prgname*{lualatex} and the \pkgname{preview} package to process
 \meta[ac=LightSlateGrey,cf=OrangeRed]{file-in.tex} and \scriptname{latexmk} for \emph{full} process
 \meta[ac=LightSlateGrey,cf=OrangeRed]{file-out.tex}.
 
@@ -1991,30 +1991,30 @@ only environments \env{picture} extracted using \prgname*{lualatex} and \pkgname
 \section{Final notes}
 
 The process and operations required to generate the various types of \meta{image
-formats} or \meta{standalone} files have been described throughout the documentation,
+formats} or \meta{standalone} files have been described throughout this documentation,
 but, as discussed in section \ref{sec:arara}, sometimes the requirements are a \emph{little
 different}.
 
-This is the best way to extend the capabilities of the \ltximg{}. Although
+This is the best way to extend the capabilities of \ltximg{}. Although
 many tasks can be \emph{automated}, in the end only the user knows what
 the document contains and how it should be generated.
 
-Finding the correct \emph{\enquote{regular expressions}} and writing a \emph{\enquote{good documentation}}
-would be the great mission (which does not end yet).
+Finding the correct \emph{\enquote{regular expressions}} and writing \emph{\enquote{good documentation}}
+is the great mission (which has not ended yet).
 
 \section{Change history}
 \label{sec:change:history}
 
-The most recent publicly released of \ltximg{} is available at
+The most recent public release of \ltximg{} is available at
 \textsc{ctan}: \url{https://www.ctan.org/pkg/ltximg}. Historical and
 developmental versions are available at \textcolor{gray}{\scriptsize\faIcon[regular]{github}}
 \url{https://github.com/pablgonz/ltximg}.
 
-While general feedback via email is welcomed, specific bugs or feature
+While general feedback via email is welcome, specific bugs or feature
 requests should be reported through the issue
 tracker: \url{https://github.com/pablgonz/ltximg/issues}.
 
-This is a short list of some of the notable changes in the history of the \ltximg{} along with the
+This is a short list of some of the notable changes in the history of \ltximg{}, along with the
 versions, both development (devp) and public (ctan).
 
 \setlength{\columnsep}{30pt}
