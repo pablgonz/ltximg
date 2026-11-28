@@ -1,4 +1,4 @@
-Changes in this version (v2.3):
+Changes in this version (v2.2):
 - External commands are executed without the shell and the names passed in
   prefix, imgdir, output and myverb are validated.
 - The shell option is ignored when it is passed from the input file.
