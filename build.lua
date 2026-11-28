@@ -502,20 +502,19 @@ local function imgtests_main(save)
   cp("ltximg.pl", sourcefiledir, imgworkdir)
   local errorlevel = run(imgworkdir, "perl -cw ltximg.pl > " .. os_null .. " 2>&1")
   if exit_status(errorlevel) ~= 0 then error("** Error!!: perl -cw ltximg.pl") end
-  os_message("Checking syntax of ltximg.pl")
 
-  local failed, skipped, passed = {}, 0, 0
-  for _, t in ipairs(selected_tests()) do
-    if t.unix and is_windows then
-      print("** Skipping " .. t.id .. " (not on Windows)")
-      skipped = skipped + 1
-    elseif t.needs and not has_cmd(t.needs) then
-      print("** Skipping " .. t.id .. " (" .. t.needs .. " not found)")
-      skipped = skipped + 1
+  local list = selected_tests()
+  local failed, diffs = {}, {}
+  if not save then print("Running checks on") end
+  for i, t in ipairs(list) do
+    local label = "  " .. t.id .. " (" .. i .. "/" .. #list .. ")"
+    if (t.unix and is_windows) or (t.needs and not has_cmd(t.needs)) then
+      if not save then print(label .. " --> skipped") end
     else
       local result, errors, dir = run_imgtest(t)
       local reffile = imgrefdir .. "/" .. t.id .. ".tlg"
       if save then
+        print("Creating and copying " .. t.id .. ".tlg")
         write_file(reffile, result)
       else
         local ref = read_file(reffile)
@@ -523,28 +522,31 @@ local function imgtests_main(save)
           table.insert(errors, "no reference, run: l3build save " .. t.id)
         elseif normalize(ref) ~= result then
           write_file(dir .. "/" .. t.id .. ".tlg", result)
-          table.insert(errors, "differs from " .. reffile .. " (see " .. dir .. "/" .. t.id .. ".tlg)")
+          table.insert(errors, "differs from " .. reffile)
           t.diff = { normalize(ref), result }
         end
       end
       if #errors > 0 then
-        print("** FAILED: " .. t.id .. " (" .. t.opts .. " " .. t.file .. ")")
-        for _, e in ipairs(errors) do print("   - " .. e) end
-        if t.diff then show_diff(t.diff[1], t.diff[2]) end
-        table.insert(failed, t.id)
+        print(label .. " --> failed")
+        t.errors, t.dir = errors, dir
+        table.insert(failed, t)
       else
-        os_message((save and "Saved: " or "OK: ") .. t.id)
-        passed = passed + 1
+        if not save then print(label) end
         rmdir(dir)
       end
     end
   end
-  print(string.format("** %d passed, %d failed, %d skipped", passed, #failed, skipped))
   if #failed > 0 then
-    print("** Failed tests: " .. table.concat(failed, " "))
-    print("** Files kept in " .. imgworkdir)
+    print("\n  Check failed with difference files")
+    for _, t in ipairs(failed) do
+      print("  - " .. t.dir .. "/" .. t.id .. ".tlg")
+      for _, e in ipairs(t.errors) do print("    " .. e) end
+      if t.diff then show_diff(t.diff[1], t.diff[2]) end
+    end
+    print("")
     return 1
   end
+  if not save then print("\n  All checks passed\n") end
   rmdir(imgworkdir)
   return 0
 end
