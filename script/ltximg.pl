@@ -44,7 +44,7 @@ my $workdir = cwd;
 my $scriptname = 'ltximg';
 my $program    = 'LTXimg';
 my $nv         = 'v2.3';
-my $date       = '2026-11-14';
+my $date       = '2026-11-27';
 my $copyright  = <<"END_COPYRIGHT" ;
 [$date] - LaTeX environments to image and standalone files
 END_COPYRIGHT
@@ -224,23 +224,20 @@ sub RUNOSCMD {
     else { $? = -1; }
     if ($log) { $LogWrite->print($captured); }
     if ($? == -1) {
-        my $errorlog    = "* Error!!: ".$cmdname." failed to execute (%s)!\n";
-        my $errorprint  = "* Error!!: ".color('reset').$cmdname." failed to execute (%s)!\n";
-        if ($log) { $LogWrite->print(sprintf $errorlog, exterr); }
+        my $errormsg = sprintf "%s failed to execute (%s)!\n", $cmdname, exterr;
+        if ($log) { $LogWrite->print("* Error!!: $errormsg"); }
         print STDERR color('red');
-        die sprintf $errorprint, exterr;
+        die "* Error!!: ".color('reset').$errormsg;
     } elsif ($? & 127) {
-        my $errorlog   = "* Error!!: ".$cmdname." died with signal %d!\n";
-        my $errorprint = "* Error!!: ".color('reset').$cmdname." died with signal %d!\n";
-        if ($log) { $LogWrite->print(sprintf $errorlog, ($? & 127)); }
+        my $errormsg = sprintf "%s died with signal %d!\n", $cmdname, ($? & 127);
+        if ($log) { $LogWrite->print("* Error!!: $errormsg"); }
         print STDERR color('red');
-        die sprintf $errorprint, ($? & 127);
+        die "* Error!!: ".color('reset').$errormsg;
     } elsif ($? != 0 ) {
-        my $errorlog = "* Error!!: ".$cmdname." exited with error code %d!\n";
-        my $errorprint  = "* Error!!: ".color('reset').$cmdname." exited with error code %d!\n";
-        if ($log) { $LogWrite->print(sprintf $errorlog, $? >> 8); }
+        my $errormsg = sprintf "%s exited with error code %d!\n", $cmdname, $? >> 8;
+        if ($log) { $LogWrite->print("* Error!!: $errormsg"); }
         print STDERR color('red');
-        die sprintf $errorprint, $? >> 8;
+        die "* Error!!: ".color('reset').$errormsg;
     }
     if ($verbose) { print $captured; }
     return;
@@ -2875,6 +2872,21 @@ if ($outfile) {
     }
     # Remove internal mark for verbatim and verbatim write environments
     $out_file =~ s/\%<\*$dtxverb>\s*(.+?)\s*\%<\/$dtxverb>/$1/gmsx;
+    # latex (dvi mode) puts pst-pdf in extraction mode and no pages are written
+    my $passopt = '';
+    if (($opts_cmd{compiler}{dvips} or $opts_cmd{compiler}{dvipdf})
+        and $out_file =~ m/\\usepackage (?:\[[^\]]*\])? \{[^}]*\bpst-pdf\b[^}]*\}/x) {
+        Log("Set pst-pdf as inactive in $opts_cmd{string}{output}$outext");
+        $passopt .= "\\PassOptionsToPackage\{inactive\}\{pst-pdf\}\n";
+    }
+    # latex>dvipdfmx: graphicx needs the dvipdfmx driver to include the PDF images
+    if ($opts_cmd{compiler}{dvipdf} and $out_file !~ m/\bdvipdfmx\b/) {
+        Log("Set dvipdfmx as graphicx driver in $opts_cmd{string}{output}$outext");
+        $passopt .= "\\PassOptionsToPackage\{dvipdfmx\}\{graphicx\}\n";
+    }
+    if ($passopt) {
+        $out_file =~ s/^(\s*\\documentclass)/$passopt$1/m;
+    }
     %replace = (%changes_out,%tmpoutreplace);
     $find    = join q{|}, map {quotemeta} sort { length $a <=> length $b } keys %replace;
     $out_file =~ s/($find)/$replace{$1}/g;
@@ -2893,13 +2905,13 @@ if ($outfile) {
 }
 
 ### Set compiler for process <output file>
-$compiler = $opts_cmd{compiler}{xetex}   ? 'xelatex'
+$compiler = $opts_cmd{compiler}{latexmk} ? 'latexmk'
+          : $opts_cmd{compiler}{xetex}   ? 'xelatex'
           : $opts_cmd{compiler}{luatex}  ? 'lualatex'
           : $opts_cmd{compiler}{dvips}   ? 'latex'
           : $opts_cmd{compiler}{dvilua}  ? 'lualatex'
           : $opts_cmd{compiler}{dvipdf}  ? 'latex'
           : $opts_cmd{compiler}{arara}   ? 'arara'
-          : $opts_cmd{compiler}{latexmk} ? 'latexmk'
           :                                'pdflatex'
           ;
 
@@ -2908,7 +2920,7 @@ my @ltxmkopt = $opts_cmd{compiler}{xetex}  ? ('-pdfxe', '-silent', "-xelatex=xel
              : $opts_cmd{compiler}{luatex} ? ('-pdflua', '-silent', "-lualatex=lualatex $write18 -recorder %O %S")
              : $opts_cmd{compiler}{dvilua} ? ('-pdflua', '-silent', "-lualatex=lualatex $write18 -recorder %O %S")
              : $opts_cmd{compiler}{dvips}  ? ('-pdfps', '-silent', "-latex=latex $write18 -recorder %O %S")
-             : $opts_cmd{compiler}{dvipdf} ? ('-pdfdvi', '-silent', "-latex=latex $write18 -recorder %O %S")
+             : $opts_cmd{compiler}{dvipdf} ? ('-pdfdvi', '-silent', "-latex=latex $write18 -recorder %O %S", '-e', '$dvipdf = q/dvipdfmx %O -o %D %S/')
              :                               ('-pdf', '-silent', "-pdflatex=pdflatex $write18 -recorder %O %S")
              ;
 
@@ -2956,12 +2968,12 @@ if (!$opts_cmd{boolean}{norun} and $outfile) {
     print "Compiling the file $opts_cmd{string}{output}$outext using ", color('magenta'), "[$msg_compiler]\r\n",color('reset');
     RUNOSCMD([$compiler, @opt_compiler], ["$opts_cmd{string}{output}$outext"], 'show');
     # Compiling <output file> using dvips>ps2pdf
-    if ($opts_cmd{compiler}{dvips}) {
+    if ($opts_cmd{compiler}{dvips} and !$opts_cmd{compiler}{latexmk}) {
         RUNOSCMD(['dvips', $quiet, '-Ppdf'], ["$opts_cmd{string}{output}.dvi"], 'show');
         RUNOSCMD([qw(ps2pdf -dPDFSETTINGS=/prepress -dAutoRotatePages=/None -dALLOWPSTRANSPARENCY)], ["$opts_cmd{string}{output}.ps", "$opts_cmd{string}{output}.pdf"], 'show');
     }
     # Compiling <output file> using latex>dvipdfmx
-    if ($opts_cmd{compiler}{dvipdf}) {
+    if ($opts_cmd{compiler}{dvipdf} and !$opts_cmd{compiler}{latexmk}) {
         RUNOSCMD(['dvipdfmx', $quiet], ["$opts_cmd{string}{output}.dvi"], 'show');
     }
 }

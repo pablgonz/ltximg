@@ -9,5 +9,9 @@ Changes in this version (v2.3):
 - With --dvipdf, write .xbb files with extractbb.
 - Fix --margins option, file names with special chars, the exit status and
   the cleaning of temporary files.
+- With --latexmk, the engine options (--xetex, --luatex, --dvilua, --dvips
+  and --dvipdf) select the engine used by latexmk.
+- The output file is compiled correctly with --dvips and --dvipdf when it
+  loads pst-pdf or does not set the dvipdfmx driver.
 - Add regression tests and CI on Linux and Windows (TeX Live 2026).
 - Update documentation.

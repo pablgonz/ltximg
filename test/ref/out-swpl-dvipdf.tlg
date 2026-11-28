@@ -1,0 +1,126 @@
+ltximg regression test: out-swpl-dvipdf
+command: ltximg --dvipdf -o test-pst-exa-swpl-out test-pst-exa-swpl.tex
+exit: ok
+files:
+  images/temp.tex
+  images/test-pst-exa-swpl-fig-1.pdf
+  images/test-pst-exa-swpl-fig-1.xbb
+  images/test-pst-exa-swpl-fig-2.pdf
+  images/test-pst-exa-swpl-fig-2.xbb
+  images/test-pst-exa-swpl-fig-3.pdf
+  images/test-pst-exa-swpl-fig-3.xbb
+  images/test-pst-exa-swpl-fig-4.pdf
+  images/test-pst-exa-swpl-fig-4.xbb
+  images/test-pst-exa-swpl-fig-5.pdf
+  images/test-pst-exa-swpl-fig-5.xbb
+  images/test-pst-exa-swpl-fig-all.tex
+  images/test-pst-exa-swpl-fig-exa-1.pdf
+  images/test-pst-exa-swpl-fig-exa-1.xbb
+  images/test-pst-exa-swpl-fig-exa-2.pdf
+  images/test-pst-exa-swpl-fig-exa-2.xbb
+  images/test-pst-exa-swpl-fig-exa-all.tex
+  test-pst-exa-swpl-out.pdf
+  test-pst-exa-swpl-out.tex
+---- test-pst-exa-swpl-out.tex ----
+% arara: latex
+% arara: dvips
+% arara: ps2pdf: { options : [ -dALLOWPSTRANSPARENCY ] }
+% arara: clean: { extensions : [ aux, log, out, ps, dvi,listing] }
+\PassOptionsToPackage{inactive}{pst-pdf}
+\PassOptionsToPackage{dvipdfmx}{graphicx}
+\documentclass{article}
+% Usando filecontents preambulo
+\begin{filecontents*}{images/temp.tex}
+\usepackage{graphicx}
+\end{verbatim}
+\begin{preview}
+\begin{PSTexample}
+\end{filecontents*}
+\usepackage{tikz}
+\usepackage{pstricks,pstricks-add,pst-pdf}
+\usepackage[swpl,pdf]{pst-exa}
+% algunas lineas comentadas
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+
+SOme code  \includegraphics[scale=1]{test-pst-exa-swpl-fig-1} in same line
+
+% Entorno postscript
+XXX\includegraphics[scale=1]{test-pst-exa-swpl-fig-2}YYY
+
+
+\begin{verbatim}
+% Us post script :)
+\begin{postscript}
+Postscript
+\end{postscript}
+\end{verbatim}
+
+
+Podemos colocar \verb+\begin{document}+
+Hli \begin{verbatim}
+% Inicia 1
+\begin{document}
+\begin{filecontents}
+Este tag no vale, es verbatim
+%<*ltximg>
+\begin{nopreview}
+% Termina 1
+\end{verbatim}
+sasdads
+
+Syntaxix plain TeX ...esto debería hacerse primero o no?
+usando \verb|\pspicture(4,6)| o \verb+\psset{unit=2cm}+ o No lo se
+\begin{PSTexample}[graphic={[scale=1]images/test-pst-exa-swpl-fig-exa-1}]
+% Esto es example 1
+\begin{postscript}
+Postscript en PSTexample
+\end{postscript}
+\pspicture(4,6)
+\psset{unit=2cm}
+\pslineByHand[linecolor=red](0,0)(0,2)(2,2)
+(2,0)(0,0)(2,2)(1,3)(0,2)(2,0)
+\endpspicture
+\end{PSTexample}
+
+% Syntax plain
+\psset{unit=2cm}
+\includegraphics[scale=1]{test-pst-exa-swpl-fig-3}
+
+\begin{PSTexample}[graphic={[scale=1]images/test-pst-exa-swpl-fig-exa-2}]
+% Esto es example 2
+\pspicture(4,6)
+\psset{unit=2cm}
+\pslineByHand[linecolor=red](0,0)(0,2)(2,2)
+(2,0)(0,0)(2,2)(1,3)(0,2)(2,0)
+\endpspicture
+\end{PSTexample}
+
+
+Inicio del archivo usando \verb|%<*ltximg> ... %</ltximg>|
+Aquí hay extracción
+\includegraphics[scale=1]{test-pst-exa-swpl-fig-4}
+Termina extracción
+
+Inicio del archivo usando \verb|%<*noltximg> ... %</noltximg>|
+
+Esto es no extracción
+% Esto no se debería extrarer
+Some codeinput
+
+\begin{verbatim}
+\begin{filecontents}
+%<*noltximg>
+\begin{preview}
+\end{verbatim}
+
+More code input
+Termina no extracción
+
+Usando \verb|\begin{preview}| junto a \verb|\end{preview}|
+
+XXX\includegraphics[scale=1]{test-pst-exa-swpl-fig-5}YYYY
+\end{document}
+

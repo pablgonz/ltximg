@@ -86,7 +86,7 @@
 % Identification
 \def\myscript{ltximg}
 \def\fileversion{2.3}
-\def\filedate{2026-11-14}
+\def\filedate{2026-11-27}
 
 % Logo with fetamont and libertuns font
 \ExplSyntaxOn
@@ -799,7 +799,7 @@ Several parts of the code have been taken and adapted from both scripts.
 
 For \ltximg{} to work fully you need a modern %
 \hologo{TeX} distribution such as \hologo{TeX} Live or \hologo{MiKTeX},
-version \liningnums{5.28} or later of \prgname{perl},
+version \liningnums{5.26} or later of \prgname{perl},
 version \liningnums{9.52} or later of \prgname{ghostscript},
 version \liningnums{1.40} or later of \scriptname{pdfcrop}
 and version \liningnums{0.52} or later of %
@@ -810,10 +810,9 @@ must install the appropriate software for full operation.
 You should keep this in mind if you are using the script directly and not
 the version provided in your \hologo{TeX} distribution.
 
-The script has been tested on \OSsystem{Windows} 10, \prgname{cygwin}
-3.1.6, \prgname{Git for Windows} 2.30 and \OSsystem{Linux} (fedora 34)
-using \prgname{ghostscript} 9.53.3, \prgname{poppler-utils} 0.90,
-\prgname{perl} 5.32 and the standard classes provided by \hologo{LaTeX}:
+The script is tested with \hologo{TeX} Live 2026 on \OSsystem{Linux}
+(Ubuntu) and \OSsystem{Windows} using \prgname{ghostscript} 10,
+\prgname{poppler-utils} 24 and the standard classes provided by \hologo{LaTeX}:
 \myclass{book}, \myclass{report}, \myclass{article} and
 \myclass{letter}. The \pkgname{preview}\cite{preview} and
 \pkgname{pst-pdf}\cite{pst-pdf} packages are required to process the
@@ -1683,11 +1682,15 @@ for the \meta[cf=optcolor]{input file} and \prgname*{latex}\textcolor{optcolor}{
 for the \meta[cf=optcolor]{output file}. This is the same process used by \cmdopt{latexmk}
 with \texttt{-pdfdvi} for the \meta[cf=optcolor]{output file}. The bounding box of the
 images (\fext{xbb} files) is written using \prgname*{extractbb}, so the
-\meta[cf=optcolor]{output file} is compiled without shell escape.
+\meta[cf=optcolor]{output file} is compiled without shell escape. If the
+\meta[cf=optcolor]{output file} does not set the \texttt{dvipdfmx} driver, it is
+passed to \pkgname{graphicx}.
 
 \DescribeCmd{latexmk}{boolean}{off}
 Use \scriptname{latexmk}\footnote{\url{https://www.ctan.org/pkg/latexmk}} to process the \meta[cf=optcolor]{output file}.
 This option is designed to fully process the \meta[cf=optcolor]{output file} and is mutually exclusive with \cmdopt{arara}.
+It can be combined with \cmdopt{xetex}, \cmdopt{luatex}, \cmdopt{dvilua}, \cmdopt{dvips} and \cmdopt{dvipdf}
+to select the engine used by \scriptname{latexmk}.
 
 \DescribeCmd{luatex}{boolean}{off}
 Use \prgname*{lualatex} to compile the \meta[cf=optcolor]{input file} and the \meta[cf=optcolor]{output file}.
@@ -2032,9 +2035,15 @@ versions, both development (devp) and public (ctan).
         \item Write \texttt{.xbb} files with \texttt{extractbb} for \texttt{dvipdf}.
         \item Fix \texttt{margins} option and file names with special chars.
         \item Fix the exit status and the cleaning of temporary files.
+        \item Fix \texttt{latexmk} combined with other engine options.
+        \item Fix the \meta{output file} with \texttt{dvips} and \texttt{dvipdf}.
         \item Add regression tests and CI on Linux and Windows.
     \end{itemize}
-\item [v2.2 (ctan), 2024-04-15] \leavevmode\vspace{-\baselineskip}
+\item [v2.2 (devp), 2024-04-15] \leavevmode\vspace{-\baselineskip}
+    \begin{itemize}
+        \item Fix typos in source code and documentation.
+    \end{itemize}
+\item [v2.1 (ctan), 2021-05-21] \leavevmode\vspace{-\baselineskip}
     \begin{itemize}
         \item Maintenance update.
         \item Fix internal \texttt{hash} for regex.

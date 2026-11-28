@@ -1,0 +1,23 @@
+ltximg regression test: out-tikz-latexmk-xetex
+command: ltximg --latexmk --xetex -o test-tikz-simple-out test-tikz-simple.tex
+exit: ok
+files:
+  images/test-tikz-simple-fig-1.pdf
+  images/test-tikz-simple-fig-2.pdf
+  images/test-tikz-simple-fig-all.tex
+  test-tikz-simple-out.fdb_latexmk
+  test-tikz-simple-out.pdf
+  test-tikz-simple-out.tex
+---- test-tikz-simple-out.tex ----
+\documentclass{article}
+\usepackage{tikz}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+Text \verb|\begin{tikzpicture}| inline.
+\includegraphics[scale=1]{test-tikz-simple-fig-1}
+
+\includegraphics[scale=1]{test-tikz-simple-fig-2}
+\end{document}
+

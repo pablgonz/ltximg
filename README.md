@@ -1,6 +1,6 @@
 ## LTXimg &ndash; LaTeX environments to image and standalone files
 
-Release v2.3 \[2026-11-14\]
+Release v2.3 \[2026-11-27\]
 
 ## Description
 

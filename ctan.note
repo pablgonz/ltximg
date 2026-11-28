@@ -1,5 +1,4 @@
-This is the first time I use "l3build" to upload a package update, I hope
-it's all right. I've modified the description and summary of the script a
-bit, I don't use the .dtx format for documentation anymore.
+Version 2.2 was only a development version on GitHub, it was not
+uploaded to CTAN, so this update goes from v2.1 to v2.3.
 
 Thanks

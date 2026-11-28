@@ -5,7 +5,7 @@
 -- Identification
 module  = "ltximg"
 scriptv = "2.3"
-scriptd = "2026-11-14"
+scriptd = "2026-11-27"
 ctanpkg = module
 ctanzip = ctanpkg.."-"..scriptv
 
@@ -352,6 +352,13 @@ add("sec-filename", "x;touch PWNED;y.tex", "", { from = "test-tikz-simple.tex",
 add("sec-badoption", "test-tikz-simple.tex", "--nosuchoption")
 add("dvips-noeps", "test-tikz-simple.tex", "--dvips")
 
+-- 5. The output file with the dvi engines and with latexmk
+for _, opt in ipairs({ "--dvips -e", "--dvipdf", "--latexmk --xetex", "--latexmk --dvipdf" }) do
+  local tag = opt:gsub(" %-e", ""):gsub("%-%-", ""):gsub(" ", "-")
+  add("out-tikz-" .. tag, "test-tikz-simple.tex", opt, { output = true })
+  add("out-swpl-" .. tag, "test-pst-exa-swpl.tex", opt, { output = true })
+end
+
 -- Ghostscript for the bbox device
 local gs_cmd
 for _, c in ipairs({ "gs", "gswin64c", "gswin32c", "rungs" }) do
@@ -554,20 +561,14 @@ target_list.save = {
   func = function() return imgtests_main(true) end,
 }
 
--- Load personal data
-local ok, mydata = pcall(require, "mypersonaldata.lua")
-if not ok or type(mydata) ~= "table" then
-  mydata = {email="XXX", uploader="YYY"}
-end
-
 -- CTAN upload config
 uploadconfig = {
   author      = "Pablo González Luengo",
-  uploader    = mydata.uploader,
-  email       = mydata.email,
+  uploader    = "Pablo González Luengo",
+  email       = "pablgonz@yahoo.com",
   pkg         = ctanpkg,
   version     = scriptv,
-  license     = "lppl1.3c",
+  license     = "gpl3+",
   summary     = "Extract LaTeX environments to image format and standalone files",
   description = [[ltximg is a perl script that automates the process of extracting and converting environments provided by TikZ, PStricks and other packages from input file to image formats and standalone files using ghostscript and poppler-utils. Generates a file with only extracted environments and another with all extracted environments converted to \includegraphics.]],
   topic       = { "chunks", "graphics", "subdocs" },
