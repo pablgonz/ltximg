@@ -4,7 +4,7 @@
 
 -- Identification
 module  = "ltximg"
-scriptv = "2.3"
+scriptv = "2.2"
 scriptd = "2026-11-27"
 ctanpkg = module
 ctanzip = ctanpkg.."-"..scriptv

@@ -1,6 +1,6 @@
 ## LTXimg &ndash; LaTeX environments to image and standalone files
 
-Release v2.3 \[2026-11-27\]
+Release v2.2 \[2026-11-27\]
 
 ## Description
 
@@ -42,7 +42,7 @@ and saved in the `./images` directory using `pdflatex` and `preview` package to 
 ```
                                                                     [default]
 -h, --help            Display command line help and exit            [off]
--v, --version         Display current version (2.3) and exit        [off]
+-v, --version         Display current version (2.2) and exit        [off]
 -V, --verbose         Verbose printing information                  [off]
 -l, --log             Write .log file with debug information        [off]
 -t, --tif             Create .tif files using ghostscript           [gs]
