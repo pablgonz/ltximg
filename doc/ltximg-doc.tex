@@ -2028,6 +2028,13 @@ versions, both development (devp) and public (ctan).
 \begin{description}[font=\small\sffamily,style=nextline,nosep,noitemsep]
 \item [v\fileversion\ (ctan), \filedate] \leavevmode\vspace{-\baselineskip}
     \begin{itemize}
+        \item Fix detection of inline verbatim commands.
+        \item Fix \texttt{clean} option, it removed more than \texttt{\textbackslash psset} and \texttt{\textbackslash tikzset}.
+        \item Fix \texttt{force} option with nested environments.
+        \item Add regression tests for these cases.
+    \end{itemize}
+\item [v2.2 (ctan), 2026-11-27] \leavevmode\vspace{-\baselineskip}
+    \begin{itemize}
         \item External commands are executed without the shell.
         \item The \texttt{shell} option is ignored in the input file.
         \item Validate \texttt{prefix}, \texttt{imgdir}, \texttt{output} and \texttt{myverb}.

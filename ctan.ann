@@ -1,17 +1,8 @@
-Changes in this version (v2.2):
-- External commands are executed without the shell and the names passed in
-  prefix, imgdir, output and myverb are validated.
-- The shell option is ignored when it is passed from the input file.
-- Use -dSAFER in ghostscript.
-- With --xetex and pstricks, xdvipdfmx uses dvipdfmx-unsafe.cfg (as
-  xelatex-unsafe), so transparencies are not lost.
-- Use --noprew when the input file has \DocumentMetadata.
-- With --dvipdf, write .xbb files with extractbb.
-- Fix --margins option, file names with special chars, the exit status and
-  the cleaning of temporary files.
-- With --latexmk, the engine options (--xetex, --luatex, --dvilua, --dvips
-  and --dvipdf) select the engine used by latexmk.
-- The output file is compiled correctly with --dvips and --dvipdf when it
-  loads pst-pdf or does not set the dvipdfmx driver.
-- Add regression tests and CI on Linux and Windows (TeX Live 2026).
-- Update documentation.
+Changes in this version (v2.3):
+- Fix detection of inline verbatim commands: some environments (or the
+  whole document) were not found when the input file used \Verb{...},
+  \mintinline{lang}{...}, \VerbatimFootnotes or \verbatiminput.
+- Fix --clean option with pst, tkz and all: it could remove other content
+  of the output file besides \psset{...} and \tikzset{...}.
+- Fix --force option with nested tikzpicture and pspicture environments.
+- Add regression tests for these cases.
