@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{pstricks,tikz}
+\psset{unit=1cm}
+\newcommand\keepone{one}
+\psset{linecolor=black,
+  linewidth=1pt}
+\newcommand\keeptwo{two}
+\tikzset{x=1cm}
+\newcommand\keepthree{three}
+\tikzset{every path/.style={black},
+  thickline/.style={line width=3pt}}
+\newcommand\keepfour{four}
+\begin{document}
+\tikzset{every path/.style={blue,line width=5pt}}
+\begin{tikzpicture}
+\draw (0,0) -- (1,1);
+\node at (2,1) {\begin{tikzpicture}\draw (0,0) circle (0.2);\end{tikzpicture}};
+\end{tikzpicture}
+
+\keepone, \keeptwo, \keepthree, \keepfour
+
+\psset{linecolor=red}
+\begin{pspicture}(2,2)
+\psframe(2,2)
+\rput(1,1){\begin{pspicture}(1,1)\psframe(1,1)\end{pspicture}}
+\end{pspicture}
+\end{document}

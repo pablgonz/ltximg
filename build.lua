@@ -332,6 +332,10 @@ for _, name in ipairs({ "pst-exa-swpl", "pst-exa-tcb", "tikz-std", "pgf-std", "m
 end
 add("pst-std-noprew", "test-pst-std.tex", "--latex -n", { output = true })
 add("verbatim-noprew", "test-verbatim.tex", "--latex -n", { output = true })
+add("inline-verb", "test-inline-verb.tex", "--latex", { output = true })
+add("clean-off", "test-clean-force.tex", "--latex --clean off", { output = true })
+add("clean-all", "test-clean-force.tex", "--latex --clean all", { output = true })
+add("clean-all-force", "test-clean-force.tex", "--latex --force --clean all", { output = true })
 add("pst-exa-tcb-gray", "test-pst-exa-tcb.tex", "--latex --gray", { output = true })
 add("TIKZ-shell", "test-TIKZ.tex", "--xetex --shell", { output = true })
 add("tkz-minted-arara-shell", "test-tkz-minted-arara.tex", "--xetex --shell", { output = true })

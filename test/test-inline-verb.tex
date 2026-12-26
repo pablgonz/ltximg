@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{tikz}
+\usepackage{fvextra,listings}
+\VerbatimFootnotes
+\newcommand\code{\Verb}
+\let\codelet=\Verb
+\let\codeverb\verb
+% same syntax as minted, but it does not need the package
+\newcommand\mintinline[3][]{\texttt{#3}}
+\begin{document}
+Braces as delimiters: \Verb{one}, \Verb[showspaces]{t w o}, [a]-b- and
+\lstinline{three}, \mintinline{python}{four}, (0,0).
+
+\Verb[showspaces]|five|, \verb+\begin{tikzpicture}+, \verb*|six|,
+\Verb|\end{tikzpicture}|, \codelet|\relax|.
+
+\begin{tikzpicture}[scale=2]
+\draw (0,0) -- (1,1);
+\end{tikzpicture}
+
+\iffalse\verbatiminput{none.txt}\fi, a -- b
+
+\begin{tikzpicture}
+\draw (0,0) circle (1);
+\end{tikzpicture}
+\end{document}

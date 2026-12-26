@@ -1,0 +1,35 @@
+ltximg regression test: clean-off
+command: ltximg --latex --clean off -o test-clean-force-out test-clean-force.tex
+exit: ok
+files:
+  images/test-clean-force-fig-1.pdf
+  images/test-clean-force-fig-2.pdf
+  images/test-clean-force-fig-all.tex
+  test-clean-force-out.pdf
+  test-clean-force-out.tex
+---- test-clean-force-out.tex ----
+\documentclass{article}
+\usepackage{pstricks,tikz}
+\psset{unit=1cm}
+\newcommand\keepone{one}
+\psset{linecolor=black,
+  linewidth=1pt}
+\newcommand\keeptwo{two}
+\tikzset{x=1cm}
+\newcommand\keepthree{three}
+\tikzset{every path/.style={black},
+  thickline/.style={line width=3pt}}
+\newcommand\keepfour{four}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+\tikzset{every path/.style={blue,line width=5pt}}
+\includegraphics[scale=1]{test-clean-force-fig-1}
+
+\keepone, \keeptwo, \keepthree, \keepfour
+
+\psset{linecolor=red}
+\includegraphics[scale=1]{test-clean-force-fig-2}
+\end{document}
+

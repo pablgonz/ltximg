@@ -1,0 +1,27 @@
+ltximg regression test: clean-all-force
+command: ltximg --latex --force --clean all -o test-clean-force-out test-clean-force.tex
+exit: ok
+files:
+  images/test-clean-force-fig-1.pdf
+  images/test-clean-force-fig-2.pdf
+  images/test-clean-force-fig-all.tex
+  test-clean-force-out.pdf
+  test-clean-force-out.tex
+---- test-clean-force-out.tex ----
+\documentclass{article}
+\usepackage{tikz}
+\newcommand\keepone{one}
+\newcommand\keeptwo{two}
+\newcommand\keepthree{three}
+\newcommand\keepfour{four}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+\includegraphics[scale=1]{test-clean-force-fig-1}
+
+\keepone, \keeptwo, \keepthree, \keepfour
+
+\includegraphics[scale=1]{test-clean-force-fig-2}
+\end{document}
+

@@ -1,0 +1,36 @@
+ltximg regression test: inline-verb
+command: ltximg --latex -o test-inline-verb-out test-inline-verb.tex
+exit: ok
+files:
+  images/test-inline-verb-fig-1.pdf
+  images/test-inline-verb-fig-2.pdf
+  images/test-inline-verb-fig-all.tex
+  test-inline-verb-out.pdf
+  test-inline-verb-out.tex
+---- test-inline-verb-out.tex ----
+\documentclass{article}
+\usepackage{tikz}
+\usepackage{fvextra,listings}
+\VerbatimFootnotes
+\newcommand\code{\Verb}
+\let\codelet=\Verb
+\let\codeverb\verb
+% same syntax as minted, but it does not need the package
+\newcommand\mintinline[3][]{\texttt{#3}}
+\graphicspath{{images/}}
+\usepackage{grfext}
+\PrependGraphicsExtensions*{.pdf}
+\begin{document}
+Braces as delimiters: \Verb{one}, \Verb[showspaces]{t w o}, [a]-b- and
+\lstinline{three}, \mintinline{python}{four}, (0,0).
+
+\Verb[showspaces]|five|, \verb+\begin{tikzpicture}+, \verb*|six|,
+\Verb|\end{tikzpicture}|, \codelet|\relax|.
+
+\includegraphics[scale=1]{test-inline-verb-fig-1}
+
+\iffalse\verbatiminput{none.txt}\fi, a -- b
+
+\includegraphics[scale=1]{test-inline-verb-fig-2}
+\end{document}
+
