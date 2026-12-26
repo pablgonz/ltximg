@@ -43,8 +43,8 @@ my $workdir = cwd;
 ### Script identification
 my $scriptname = 'ltximg';
 my $program    = 'LTXimg';
-my $nv         = 'v2.2';
-my $date       = '2026-11-27';
+my $nv         = 'v2.3';
+my $date       = '2026-12-27';
 my $copyright  = <<"END_COPYRIGHT" ;
 [$date] - LaTeX environments to image and standalone files
 END_COPYRIGHT
